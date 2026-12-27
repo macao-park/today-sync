@@ -10,8 +10,12 @@ const BOSS_HP=15,MAXREST=5,EVO=[0,5,15];
 const dstr=t=>new Date(t).toLocaleDateString('sv-SE');
 const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dstr(x)};
 const gapDays=()=>s.last?Math.max(0,Math.round((Date.parse(s.day)-Date.parse(s.last))/864e5)-1):0;
-const doneToday=()=>s.quests.filter(q=>q.done).length;
-const emberNeed=()=>Math.min(3,Math.max(1,s.quests.length));
+const WD='일월화수목금토';
+const due=q=>!q.days||q.days.includes(new Date(s.day+'T12:00:00').getDay());
+const todays=()=>s.quests.filter(due);
+const repLabel=q=>q.days?' ↻ '+[1,2,3,4,5,6,0].filter(d=>q.days.includes(d)).map(d=>WD[d]).join('·'):q.rep?' ↻':'';
+const doneToday=()=>todays().filter(q=>q.done).length;
+const emberNeed=()=>Math.min(3,Math.max(1,todays().length));
 const emberAlive=()=>s.ember&&s.day<=addDays(s.ember.date,2);
 
 /* 불꽃 */
@@ -110,13 +114,32 @@ function recoBox(){
  const day=Math.floor(Date.parse(s.day)/864e5)+recoShift,have=new Set(s.quests.map(q=>q.n));
  const chips=Object.entries(RECO).map(([k,list])=>{const n=list.map((_,i)=>list[(day+i)%list.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip','+ '+n+' ('+S[k]+')');b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
  const more=el('button','chip','↻ 다른 추천');more.onclick=()=>{recoShift++;recoBox()};
- $('reco').replaceChildren(el('div','sub','추천 퀘스트 · 누르면 바로 추가'),...chips,more)
+ $('reco').replaceChildren(el('b','','추천 퀘스트'),el('div','sub','누르면 오늘 목록에 바로 추가돼요'),...chips,more)
 }
-const allClear=()=>s.quests.length>=3&&s.quests.every(q=>q.done);
+const allClear=()=>todays().length>=3&&todays().every(q=>q.done);
 const OUTFIT=[[20,'황금 망토옷',{j:'#f2c230',b:'#8a5a3a'}],[10,'보라 탐험복',{j:'#9b6fd0',b:'#3b3b4a'}],[3,'빨간 모험복',{j:'#d9534f',b:'#333a52'}]];
 const outfit=()=>OUTFIT.find(o=>s.clears>=o[0]);
 function cheer(c){ /* 올클리어한 날의 후광과 불꽃놀이 */
  [[64,104],[68,96],[108,96],[113,106],[74,90],[102,90]].forEach(([x,y])=>{c.fillStyle='#fff27a';c.fillRect(x,y-2,1,5);c.fillRect(x-2,y,5,1)});
  c.fillStyle='rgba(255,240,120,.55)';c.fillRect(76,100,24,18);c.fillRect(80,95,16,5);
  [[70,30,'#ff6b6b'],[108,18,'#ffd27a'],[134,36,'#8ff0c0']].forEach(([x,y,f])=>{c.fillStyle=f;[[0,-6],[4,-4],[6,0],[4,4],[0,6],[-4,4],[-6,0],[-4,-4]].forEach(([a,b])=>{c.fillRect(x+a,y+b,2,2);c.fillRect(x+a/2,y+b/2,1,1)})})
+}
+
+function celebrate(){ /* 전체 화면 축하: 불꽃놀이 · 색종이 · 점프하는 캐릭터와 펫 */
+ const box=el('button');box.id='party';box.setAttribute('aria-label','올클리어 축하 닫기');
+ const cv=el('canvas');cv.width=180;cv.height=360;const c=cv.getContext('2d');
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ box.append(cv,el('div','','★ ALL CLEAR ★'),el('p','','오늘 퀘스트 완료! 화면을 누르면 닫혀요'));document.body.append(box);
+ const col=['#ff6b6b','#ffd27a','#8ff0c0','#8fd6e8','#f4a7b9','#c9a0ff'],bits=Array.from({length:70},(_,i)=>({x:(i*53)%180,y:-(i*29)%360,v:1+i%3*.6,f:col[i%6]}));
+ const pets=s.pets.slice(-4);let t=0,timer;
+ const close=()=>{clearInterval(timer);box.remove()};box.onclick=close;
+ const frame=()=>{t++;c.clearRect(0,0,180,360);
+  [[40,70,0],[140,100,14],[90,45,28],[35,250,21],[150,270,7]].forEach(([x,y,d],i)=>{const r=(t+d)%40;if(r>28)return;c.fillStyle=col[(i+Math.floor((t+d)/40))%6];for(let a=0;a<12;a++){const q=a*Math.PI/6,R=r*1.3;c.fillRect(Math.round(x+Math.cos(q)*R),Math.round(y+Math.sin(q)*R+r*r/90),3,3);c.fillRect(Math.round(x+Math.cos(q)*R*.6),Math.round(y+Math.sin(q)*R*.6),2,2)}});
+  bits.forEach((b,i)=>{b.y+=b.v*2;if(b.y>360)b.y=-6;c.fillStyle=b.f;c.fillRect(b.x+Math.round(Math.sin((t+i)/5)*3),b.y,3,(t+i)%8<4?5:2)});
+  const jump=still?0:Math.round(Math.abs(Math.sin(t/4))*14);
+  c.save();c.translate(66,194-jump);c.scale(3,3);draw(c,ME,0,0,outfit()&&outfit()[2]);c.restore();
+  pets.forEach((id,i)=>draw(c,SPR[id],[40,124,16,148][i],244-(still?0:Math.round(Math.abs(Math.sin(t/4+i+1))*10))));
+ };
+ if(still){t=12;frame()}else{frame();timer=setInterval(frame,60)}
+ setTimeout(close,7000)
 }
