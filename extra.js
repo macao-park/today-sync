@@ -85,7 +85,7 @@ function calendar(){
  const first=Math.max(1,dayNo()-65),cells=[];
  for(let n=first;n<first+66;n++){const d=addDays(s.start,n-1),v=s.hist[d]||0,c=el('div','cell'+(v<0?' rest':v>=3?' hi':v>0?' lo':'')+(d===s.day?' now':''),n);c.setAttribute('aria-label','DAY '+n+(v<0?' 휴식':' 퀘스트 '+v+'개'));cells.push(c)}
  $('cal').replaceChildren(...cells);
- $('record').textContent='완료한 날 '+(s.count||0)+'일 · 보스 퇴치 '+s.kills+' · 펫 '+s.pets.length+'/10'
+ $('record').textContent='완료한 날 '+(s.count||0)+'일 · 보스 퇴치 '+s.kills+' · 펫 '+s.pets.length+'/10'+' · 올클리어 '+s.clears+'번 (3·10·20번에 새 옷)'
 }
 function shareCard(){
  rollDay();scene();const cv=el('canvas');cv.width=720;cv.height=860;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
@@ -99,4 +99,24 @@ function shareCard(){
  const can=file&&navigator.canShare&&navigator.canShare({files:[file]});
  $('cardgo').hidden=!can;$('cardgo').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
  img.scrollIntoView({block:'center'})
+}
+
+/* 운세 타이틀 · 추천 퀘스트 · 올클리어 */
+const FORTUNE=['뜻밖의 간식운','비둘기를 조심할 것','게코가 기분 좋은 날','작은 정리가 큰 행운','물 한 잔의 기적','반가운 연락이 올지도','미루던 일이 의외로 쉬운 날','계단에서 영감이 오는 날','양말 짝이 맞는 날','바닷바람이 응원하는 날','버스가 딱 맞춰 오는 날','새우가 춤추는 날','천천히 가도 이기는 날','칭찬 한마디가 돌아오는 날','책상 밑에서 보물 발견','하늘을 보면 좋은 일','점심 메뉴 대성공','할머니 전동의자 주의보','잊었던 동전이 나오는 날','첫 시작이 반인 날','웃음이 전염되는 날','낮잠의 유혹 주의','산책길에 답이 있는 날','오늘은 내가 주인공','고양이가 모른 척 도와주는 날','앵무새가 비밀을 흘리는 날','정리한 만큼 비워지는 날','용기 낸 만큼 열리는 날','따뜻한 국물이 당기는 날','작게 해도 크게 쌓이는 날','우산보다 여유를 챙길 날'];
+const fortune=()=>FORTUNE[Math.floor(Date.parse(s.day)/864e5)%FORTUNE.length];
+const RECO={b:['10분 걷기','스트레칭 5분','계단으로 올라가기','스쿼트 20개','일찍 눕기'],m:['책 10쪽 읽기','논문 한 편 초록 읽기','영어 문장 3개 말하기','뉴스 하나 요약하기','배운 것 한 줄 적기'],c:['책상 정리하기','메일함 비우기','설거지 바로 하기','내일 할 일 3개 적기','미룬 일 하나 끝내기'],h:['고마운 사람에게 연락하기','먼저 인사하기','칭찬 한마디 하기','하늘 사진 찍기','나를 위한 차 한 잔']};
+let recoShift=0;
+function recoBox(){
+ const day=Math.floor(Date.parse(s.day)/864e5)+recoShift,have=new Set(s.quests.map(q=>q.n));
+ const chips=Object.entries(RECO).map(([k,list])=>{const n=list.map((_,i)=>list[(day+i)%list.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip','+ '+n+' ('+S[k]+')');b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
+ const more=el('button','chip','↻ 다른 추천');more.onclick=()=>{recoShift++;recoBox()};
+ $('reco').replaceChildren(el('div','sub','추천 퀘스트 · 누르면 바로 추가'),...chips,more)
+}
+const allClear=()=>s.quests.length>=3&&s.quests.every(q=>q.done);
+const OUTFIT=[[20,'황금 망토옷',{j:'#f2c230',b:'#8a5a3a'}],[10,'보라 탐험복',{j:'#9b6fd0',b:'#3b3b4a'}],[3,'빨간 모험복',{j:'#d9534f',b:'#333a52'}]];
+const outfit=()=>OUTFIT.find(o=>s.clears>=o[0]);
+function cheer(c){ /* 올클리어한 날의 후광과 불꽃놀이 */
+ [[64,104],[68,96],[108,96],[113,106],[74,90],[102,90]].forEach(([x,y])=>{c.fillStyle='#fff27a';c.fillRect(x,y-2,1,5);c.fillRect(x-2,y,5,1)});
+ c.fillStyle='rgba(255,240,120,.55)';c.fillRect(76,100,24,18);c.fillRect(80,95,16,5);
+ [[70,30,'#ff6b6b'],[108,18,'#ffd27a'],[134,36,'#8ff0c0']].forEach(([x,y,f])=>{c.fillStyle=f;[[0,-6],[4,-4],[6,0],[4,4],[0,6],[-4,4],[-6,0],[-4,-4]].forEach(([a,b])=>{c.fillRect(x+a,y+b,2,2);c.fillRect(x+a/2,y+b/2,1,1)})})
 }

@@ -42,17 +42,19 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink);border-radius:0;padding:6px;margin:6px 0}
 .row{display:flex;gap:10px;align-items:center}.row canvas{width:40px;flex:none}
 #dlg p{white-space:pre-line}#cal{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-bottom:8px}.cell{border:1px solid var(--ink);text-align:center;font-size:10px;line-height:22px;background:#e4e4da}.cell.lo{background:#b9e39a}.cell.hi{background:#3f9a3f;color:#fff}.cell.rest{background:#8fb4ee}.cell.now{border:3px solid var(--red);line-height:18px}
+.chip{border:2px solid var(--ink);background:#fff;padding:5px 8px;margin:4px 4px 0 0;font-size:12px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <section id="p-today">
 <canvas id="map" width="180" height="128" role="img" aria-label="마을에 서 있는 내 캐릭터와 펫"></canvas>
+<div class="box" id="fortune" style="text-align:center;font-weight:700;margin-top:8px"></div>
 <div class="box"><div style="display:flex;justify-content:space-between"><span><b id="title"></b> <button id="rename" aria-label="캐릭터 이름 바꾸기">✎</button></span><span id="lv"></span></div><div class="bar"><i id="xp"></i></div><div class="sub" id="xpt"></div><div class="stats" id="stats"></div></div>
 <div class="box row" id="chal"></div>
 <div class="box row" id="boss"></div>
 <div class="head"><b>오늘의 퀘스트</b><button id="open">+ 추가</button></div>
-<div class="box" id="form" hidden><form id="add"><input id="name" placeholder="새 퀘스트" maxlength="60" autocomplete="off"><button class="pri">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"><option value="b">힘 STR</option><option value="m">지능 INT</option><option value="c">민첩 AGI</option><option value="h">매력 CHA</option></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><label class="sub"><input type="checkbox" id="rep"> 매일 반복</label></form></div>
+<div class="box" id="form" hidden><form id="add"><input id="name" placeholder="새 퀘스트" maxlength="60" autocomplete="off"><button class="pri">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"><option value="b">힘 STR</option><option value="m">지능 INT</option><option value="c">민첩 AGI</option><option value="h">매력 CHA</option></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><label class="sub"><input type="checkbox" id="rep"> 매일 반복</label></form><div id="reco"></div></div>
 <div class="box" id="quests"></div>
 <div style="display:flex;gap:6px;margin-bottom:6px"><button class="bk" id="backup">기록 백업</button><button class="bk" id="restore">불러오기</button></div>
 <div class="box" id="bkbox" hidden><div class="sub" id="bkmsg" aria-live="polite"></div><textarea id="bktext" rows="4" aria-label="백업 코드"></textarea><button class="pri" id="bkgo">이 코드로 복원</button></div>
@@ -64,8 +66,8 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=8"></script>
-<script src="extra.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="season.js?v=9"></script>
+<script src="extra.js?v=9"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>
