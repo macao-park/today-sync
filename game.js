@@ -66,6 +66,7 @@ const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},qu
 let s=fresh(),queue=[];
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.stats)s=Object.assign(fresh(),x,{start:x.start||x.day})}catch(e){}
 const $=id=>document.getElementById(id);
+let editing=null;
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const xp=q=>q.d||10;
 const total=()=>Object.values(s.stats).reduce((a,b)=>a+b,0);
@@ -137,6 +138,15 @@ function scene(){
  s.pets.forEach(id=>{draw(m,SPR[id],...pos[id]);decorate(m,id,...pos[id])});
  R(3,3,50,15,'#20243a');R(4,4,48,13,'#f8f8f0');m.fillStyle='#20243a';m.font='9px G,monospace';m.fillText('DAY '+dayNo(),8,14);
 }
+const setDay=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)};
+function showForm(q){
+ editing=q?q.id:null;const open=q!==false;$('form').hidden=!open;$('open').textContent=open?'닫기':'+ 추가';
+ $('name').value=q?q.n:'';$('stat').value=q?q.k:'b';$('diff').value=q?xp(q):10;
+ $('rep').value=q?(q.days?'week':q.rep?'daily':'none'):'none';$('days').hidden=$('rep').value!=='week';
+ $('days').querySelectorAll('.day').forEach(b=>setDay(b,!!(q&&q.days&&q.days.includes(+b.dataset.d))));
+ $('save').textContent=q?'저장':'등록';$('reco').hidden=!!q;$('formtitle').hidden=!q
+}
+function editBtn(q){const b=el('button','del','✎');b.setAttribute('aria-label',q.n+' 수정');b.onclick=()=>{showForm(q);$('form').scrollIntoView({block:'center'})};return b}
 function tile(key,name,desc,locked,onclick){const t=el(onclick?'button':'div','tile'+(locked?' lock':''));if(key)t.append(icon(key,locked));t.append(el('div','',name),el('div','sub',desc));if(onclick)t.onclick=onclick;return t}
 function render(){
  const L=level();
@@ -145,10 +155,10 @@ function render(){
  $('xp').style.width=(total()%40)/40*100+'%';$('xpt').textContent='NEXT '+(40-total()%40)+' XP';
  $('stats').replaceChildren(...Object.entries(S).map(([k,n])=>{const d=el('div','st',n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[k];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
  flameLine();bossBox();recoBox();$('fortune').textContent='DAY '+dayNo()+' · '+fortune()+(allClear()?' ★올클리어':'');calendar();
- const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),el('span','t',q.n+repLabel(q)),el('span','sub',S[q.k]+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,x);return r});
+ const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),el('span','t',q.n+repLabel(q)),el('span','sub',S[q.k]+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
  const later=s.quests.filter(q=>!due(q));
- if(later.length){const d=el('details','later');d.append(el('summary','sub','다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(el('span','t',q.n+repLabel(q)),x);return r}));$('quests').append(d)}
+ if(later.length){const d=el('details','later');d.append(el('summary','sub','다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(el('span','t',q.n+repLabel(q)),editBtn(q),x);return r}));$('quests').append(d)}
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
  $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.hint,true);const t=tile(p.id,no+p.n,asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
@@ -170,11 +180,14 @@ $('restore').onclick=()=>showBk('보관한 백업 코드를 붙여넣으세요.'
 $('bkgo').onclick=()=>{let x;try{x=JSON.parse($('bktext').value.trim())}catch(e){}
  if(!x||!x.stats||!['b','m','c','h'].every(k=>Number.isFinite(x.stats[k]))||!Array.isArray(x.quests)){$('bkmsg').textContent='백업 코드가 아니거나 일부가 빠졌어요. 전체를 다시 붙여넣어 주세요.';return}
  popup('bang','기록을 복원할까요?','지금 기록은 백업한 기록으로 바뀝니다.',[['복원한다',()=>{s=Object.assign(fresh(),x);save();$('bkbox').hidden=true;rollDay();save();render()}],['취소',null]])};
-$('open').onclick=()=>{const f=$('form');f.hidden=!f.hidden;$('open').textContent=f.hidden?'+ 추가':'닫기';if(!f.hidden)$('name').focus()};
+$('open').onclick=()=>{const opening=$('form').hidden;showForm(opening?null:false);if(opening)$('name').focus()};
 $('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(!n)return;rollDay();const mode=$('rep').value,days=[...$('days').querySelectorAll('.on')].map(b=>+b.dataset.d);
  if(mode==='week'&&!days.length){popup('bang','요일을 골라 주세요','반복할 요일을 하나 이상 눌러 주세요.');return}
- s.quests.push({id:Date.now(),n,k:$('stat').value,rep:mode!=='none',d:+$('diff').value,...(mode==='week'?{days}:{})});
- $('rep').value='none';$('days').hidden=true;$('days').querySelectorAll('.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});$('name').value='';save();render()};
+ const data={n,k:$('stat').value,rep:mode!=='none',d:+$('diff').value,days:mode==='week'?days:undefined},q=s.quests.find(x=>x.id===editing);
+ if(editing&&!q){showForm(false);return}
+ if(q){if(q.done){const food=v=>v>=20?2:1;s.stats[q.k]=Math.max(0,s.stats[q.k]-xp(q));s.stats[data.k]+=data.d;s.food+=food(data.d)-food(xp(q))}Object.assign(q,data);unlock();showForm(false)}
+ else{s.quests.push({id:Date.now(),...data});showForm(null)}
+ save();render()};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));['today','pet','bag','story','rec'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);scrollTo(0,0)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay();save();render()}});
 $('share').onclick=shareCard;
