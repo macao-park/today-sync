@@ -38,6 +38,8 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 #modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;padding:12px 10px calc(env(safe-area-inset-bottom) + 16px);z-index:9}
 #dlg{width:100%;max-width:500px;max-height:80vh;overflow:auto}#dlg canvas{display:block;width:96px;margin:0 auto 6px}#dlg h3{font-size:15px}#dlg p{margin:4px 0 8px}#dlg button{display:block;width:100%;text-align:left;padding:7px 0}#dlg button::before{content:"▶ "}
 #dlg.term{box-shadow:none}
+.bk{flex:1;background:var(--paper);border:3px solid var(--ink);padding:6px}
+textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink);border-radius:0;padding:6px;margin:6px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -49,13 +51,15 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <div class="head"><b>오늘의 퀘스트</b><button id="open">+ 추가</button></div>
 <div class="box" id="form" hidden><form id="add"><input id="name" placeholder="새 퀘스트" maxlength="60" autocomplete="off"><button class="pri">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"><option value="b">힘 STR</option><option value="m">지능 INT</option><option value="c">민첩 AGI</option><option value="h">매력 CHA</option></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><label class="sub"><input type="checkbox" id="rep"> 매일 반복</label></form></div>
 <div class="box" id="quests"></div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><button class="bk" id="backup">기록 백업</button><button class="bk" id="restore">불러오기</button></div>
+<div class="box" id="bkbox" hidden><div class="sub" id="bkmsg" aria-live="polite"></div><textarea id="bktext" rows="4" aria-label="백업 코드"></textarea><button class="pri" id="bkgo">이 코드로 복원</button></div>
 </section>
 <section id="p-pet" hidden><h1>펫 도감</h1><div id="dex"><div class="grid" id="pets"></div></div></section>
 <section id="p-bag" hidden><h1>가방</h1><h2>보물</h2><div class="grid" id="treas"></div><h2>랜덤 상자 수집품</h2><div class="grid" id="items"></div></section>
 <section id="p-story" hidden><h1>스토리집</h1><div id="story"></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="season.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

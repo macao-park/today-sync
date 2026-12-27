@@ -157,6 +157,12 @@ function render(){
  $('story').replaceChildren(main,logs);
  scene();
 }
+const showBk=(msg,text,restoring)=>{$('bkbox').hidden=false;$('bkmsg').textContent=msg;$('bktext').value=text;$('bktext').readOnly=!restoring;$('bkgo').hidden=!restoring;$('bkbox').scrollIntoView({block:'center'})};
+$('backup').onclick=async()=>{const code=JSON.stringify(s);let msg='복사했어요. 메모 앱에 붙여넣어 보관하세요.';try{await navigator.clipboard.writeText(code)}catch(e){msg='아래 글을 전부 선택해 복사한 뒤 메모 앱에 보관하세요.'}showBk(msg,code,false)};
+$('restore').onclick=()=>showBk('보관한 백업 코드를 붙여넣으세요.','',true);
+$('bkgo').onclick=()=>{let x;try{x=JSON.parse($('bktext').value.trim())}catch(e){}
+ if(!x||!x.stats||!['b','m','c','h'].every(k=>Number.isFinite(x.stats[k]))||!Array.isArray(x.quests)){$('bkmsg').textContent='백업 코드가 아니거나 일부가 빠졌어요. 전체를 다시 붙여넣어 주세요.';return}
+ popup('bang','기록을 복원할까요?','지금 기록은 백업한 기록으로 바뀝니다.',[['복원한다',()=>{s=Object.assign(fresh(),x);save();$('bkbox').hidden=true;rollDay();save();render()}],['취소',null]])};
 $('open').onclick=()=>{const f=$('form');f.hidden=!f.hidden;$('open').textContent=f.hidden?'+ 추가':'닫기';if(!f.hidden)$('name').focus()};
 $('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(!n)return;rollDay();s.quests.push({id:Date.now(),n,k:$('stat').value,rep:$('rep').checked,d:+$('diff').value});$('name').value='';save();render()};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));['today','pet','bag','story'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);scrollTo(0,0)};
