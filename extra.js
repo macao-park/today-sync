@@ -1,4 +1,4 @@
-// 불꽃 · 펫 돌보기 · 주간 보스 · 달력 · 집중 타이머 · 갈림길 선택 · 자랑 카드
+// 불꽃 · 펫 돌보기 · 주간 보스 · 달력 · 갈림길 선택 · 자랑 카드
 const FLAME=["....r.....","...rr.....","...rrr..r.","..rryrr.r.",".rryyrrrr.",".ryyddyrr.","rryddddyrr","ryyddwdyyr",".ryddddyr.","..rrrrrr.."];
 const BOSS=[
 {n:'미루기 슬라임',pal:{a:'#7ac96a',z:'#4e9a3a'},s:0},{n:'늦잠 골렘',pal:{a:'#a9a9a0',z:'#6b6b63'},s:1},
@@ -71,22 +71,6 @@ function bossBox(){bossSync();const b=boss(),left=Math.max(0,BOSS_HP-s.dmg),t=el
  f.style.width=(s.won?0:left/BOSS_HP*100)+'%';f.style.background='#c8463c';bar.append(f);
  t.style.flex=1;t.append(el('b','',s.won?b.n+' 퇴치 완료':'주간 보스 · '+b.n),bar,el('div','sub',s.won?'다음 월요일에 새 보스가 나타나요':'HP '+left+'/'+BOSS_HP+' · 퀘스트 1개 = 1 데미지'));
  const i=bossIcon();if(s.won)i.style.opacity=.3;$('boss').replaceChildren(i,t)}
-
-/* 집중 타이머 */
-let ticking=0;
-function focusBox(){
- const box=$('focus');
- if(!s.focus){const sel=el('select');sel.id='fstat';sel.setAttribute('aria-label','집중 스탯');Object.entries(S).forEach(([k,n])=>{const o=el('option','',n);o.value=k;sel.append(o)});
-  const b=el('button','pri','시작');b.onclick=()=>{rollDay();if(s.focusDay!==s.day){s.focusDay=s.day;s.focusN=0}if(s.focusN>=4){popup('bang','오늘은 충분해요','집중 보상은 하루 4번까지예요. 좀 쉬어요.');return}s.focus={end:Date.now()+25*6e4,k:sel.value};save();render()};
-  const row=el('div');row.style.cssText='display:flex;gap:6px';row.append(sel,b);box.replaceChildren(el('b','','25분 집중'),el('div','sub','끝까지 버티면 +10 XP, 먹이 1, 보스 1 데미지'),row);return}
- const t=el('b');t.id='ftime';const c=el('button','del','그만두기');c.onclick=()=>{s.focus=null;save();render()};
- box.replaceChildren(el('div','sub',S[s.focus.k]+' 집중 중 · 화면을 꺼도 시간은 흘러요'),t,c);tick()
-}
-function tick(){
- clearTimeout(ticking);if(!s.focus)return;const left=Math.ceil((s.focus.end-Date.now())/1000);
- if(left<=0){rollDay();const k=s.focus.k;s.focus=null;if(s.focusDay!==s.day){s.focusDay=s.day;s.focusN=0}s.focusN++;s.stats[k]+=10;s.food++;popup('book','집중 성공!',S[k]+' +10 · 먹이 +1');hit(1);unlock();save();render();return}
- const n=$('ftime');if(n)n.textContent='남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');ticking=setTimeout(tick,1000)
-}
 
 /* 갈림길 선택 */
 const CHOICES={
