@@ -92,11 +92,11 @@ function calendar(){
  $('record').textContent='완료한 날 '+(s.count||0)+'일 · 보스 퇴치 '+s.kills+' · 펫 '+s.pets.length+'/10'+' · 올클리어 '+s.clears+'번 (3·10·20번에 새 옷)'
 }
 function shareCard(){
- rollDay();scene();const cv=el('canvas');cv.width=720;cv.height=860;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
- c.fillStyle='#f8f8f0';c.fillRect(0,0,720,860);c.drawImage($('map'),0,0,720,512);c.strokeStyle='#20243a';c.lineWidth=12;c.strokeRect(6,6,708,848);c.fillStyle='#20243a';c.fillRect(0,512,720,8);
+ rollDay();scene();const cv=el('canvas');cv.width=720;cv.height=Math.max(860,720+s.defs.length*36);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+ c.fillStyle='#f8f8f0';c.fillRect(0,0,720,cv.height);c.drawImage($('map'),0,0,720,512);c.strokeStyle='#20243a';c.lineWidth=12;c.strokeRect(6,6,708,cv.height-12);c.fillStyle='#20243a';c.fillRect(0,512,720,8);
  c.font='700 40px G,monospace';c.fillText($('title').textContent+'  '+$('lv').textContent,40,590);
  c.font='32px G,monospace';c.fillText('DAY '+dayNo()+' · 연속 '+s.streak+'일 · 펫 '+s.pets.length,40,646);
- Object.entries(S).forEach(([k,n],i)=>{const y=690+i*36;c.fillStyle='#20243a';c.font='28px G,monospace';c.fillText(n+' '+s.stats[k],40,y+20);c.fillStyle='#d5d5c8';c.fillRect(200,y,470,22);c.fillStyle=COL[k];c.fillRect(200,y,Math.min(470,s.stats[k]*4.7),22)});
+ s.defs.forEach(({id:k,n,t},i)=>{const y=690+i*36;c.fillStyle='#20243a';c.font='28px G,monospace';c.fillText(n+' '+s.stats[k],40,y+20);c.fillStyle='#d5d5c8';c.fillRect(200,y,470,22);c.fillStyle=COL[t];c.fillRect(200,y,Math.min(470,s.stats[k]*4.7),22)});
  const url=cv.toDataURL('image/png'),img=$('cardimg');img.src=url;$('cardbox').hidden=false;
  const bin=atob(url.split(',')[1]),buf=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
  let file=null;try{file=new File([buf],'today-sync.png',{type:'image/png'})}catch(e){}
@@ -112,7 +112,7 @@ const RECO={b:['10분 걷기','스트레칭 5분','계단으로 올라가기','�
 let recoShift=0;
 function recoBox(){
  const day=Math.floor(Date.parse(s.day)/864e5)+recoShift,have=new Set(s.quests.map(q=>q.n));
- const chips=Object.entries(RECO).map(([k,list])=>{const n=list.map((_,i)=>list[(day+i)%list.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip','+ '+n+' ('+S[k]+')');b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
+ const chips=s.defs.map(({id:k,n:sn,t})=>{const own=sn===S[t]?RECO[t]:[...(s.made[k]||[]),sn+' 10분 하기',sn+' 하나 해내기'];const n=own.map((_,i)=>own[(day+i)%own.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip','+ '+n+' ('+sn+')');b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
  const more=el('button','chip','↻ 다른 추천');more.onclick=()=>{recoShift++;recoBox()};
  $('reco').replaceChildren(el('b','','추천 퀘스트'),el('div','sub','누르면 오늘 목록에 바로 추가돼요'),...chips,more)
 }
@@ -142,4 +142,35 @@ function celebrate(){ /* 전체 화면 축하: 불꽃놀이 · 색종이 · 점�
  };
  if(still){t=12;frame()}else{frame();timer=setInterval(frame,60)}
  setTimeout(close,7000)
+}
+
+/* 내 스탯: 2~8개, 각 스탯은 4계열(b 힘·m 지능·c 민첩·h 매력) 중 하나 */
+const statDef=id=>s.defs.find(d=>d.id===id)||s.defs[0];
+const typeOf=id=>statDef(id).t;
+const statName=id=>statDef(id).n;
+const typeSum=t=>s.defs.filter(d=>d.t===t).reduce((a,d)=>a+(s.stats[d.id]||0),0);
+const has=t=>s.defs.some(d=>d.t===t);
+const score=t=>has(t)?typeSum(t):total(); /* 빈 계열은 전체 점수 */
+const minScore=()=>Math.min(...Object.keys(S).map(score));
+const typeLabel=t=>s.defs.filter(d=>d.t===t).map(d=>d.n).join('+')||'총점';
+function fillStats(){$('stat').replaceChildren(...s.defs.map(d=>{const o=el('option','',d.n);o.value=d.id;return o}))}
+let draft=null;
+function statPanel(){
+ const box=$('statset');box.hidden=!draft;if(!draft)return;
+ const rows=draft.map((d,i)=>{const r=el('div','srow'),n=el('input'),t=el('select'),x=el('button','del','✕');
+  n.value=d.n;n.maxLength=6;n.placeholder='이름';n.setAttribute('aria-label','스탯 '+(i+1)+' 이름');n.oninput=()=>d.n=n.value;
+  t.setAttribute('aria-label','스탯 '+(i+1)+' 계열');Object.entries(S).forEach(([k,v])=>{const o=el('option','',v+' · '+PETS.filter(p=>p.k===k)[0].n.replace('크레스티드 ',''));o.value=k;t.append(o)});t.value=d.t;t.onchange=()=>d.t=t.value;
+  x.setAttribute('aria-label','스탯 '+(i+1)+' 삭제');x.disabled=draft.length<=2;x.onclick=()=>{draft.splice(i,1);statPanel()};r.append(n,t,x);return r});
+ const add=el('button','chip','+ 스탯 추가'),ok=el('button','pri','저장'),no=el('button','chip','취소');
+ add.hidden=draft.length>=8;add.onclick=()=>{draft.push({id:'x'+Date.now(),n:'',t:'b'});statPanel()};
+ no.onclick=()=>{draft=null;statPanel()};ok.onclick=saveStats;
+ const foot=el('div');foot.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';foot.append(add,no,ok);
+ box.replaceChildren(el('b','','스탯 설정 (2~8개)'),el('div','sub','계열에 따라 펫과 스토리가 정해져요. 삭제한 스탯의 점수와 퀘스트는 같은 계열(없으면 첫 번째)로 옮겨져요.'),...rows,foot)
+}
+function saveStats(){
+ if(draft.some(d=>!d.n.trim())){popup('bang','이름이 비었어요','스탯 이름을 모두 적어 주세요.');return}
+ const keep=new Set(draft.map(d=>d.id)),gone=s.defs.filter(d=>!keep.has(d.id));
+ const apply=()=>{gone.forEach(g=>{const to=(draft.find(d=>d.t===g.t)||draft[0]).id;s.stats[to]=(s.stats[to]||0)+(s.stats[g.id]||0);delete s.stats[g.id];s.quests.forEach(q=>{if(q.k===g.id)q.k=to})});
+  draft.forEach(d=>{s.stats[d.id]=s.stats[d.id]||0});s.defs=draft.map(d=>({id:d.id,n:d.n.trim(),t:d.t}));draft=null;showForm(false);statPanel();unlock();save();render()};
+ if(gone.length)popup('bang','스탯 삭제',gone.map(d=>d.n).join(', ')+' 스탯을 삭제해요. 점수와 퀘스트는 남은 스탯으로 옮겨져요.',[['저장한다',apply],['취소',null]]);else apply()
 }
