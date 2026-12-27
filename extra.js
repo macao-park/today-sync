@@ -112,7 +112,7 @@ const RECO={b:['10분 걷기','스트레칭 5분','계단으로 올라가기','�
 let recoShift=0;
 function recoBox(){
  const day=Math.floor(Date.parse(s.day)/864e5)+recoShift,have=new Set(s.quests.map(q=>q.n));
- const chips=s.defs.map(({id:k,n:sn,t})=>{const own=sn===S[t]||STAT_EX.some(x=>x[0]===sn)?RECO[t]:[...(s.made[k]||[]),sn+' 10분 하기',sn+' 하나 해내기'];const n=own.map((_,i)=>own[(day+i)%own.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip','+ '+n+' ('+sn+')');b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
+ const chips=s.defs.map(({id:k,n:sn,t})=>{const own=sn===S[t]||STAT_EX.some(x=>x[0]===sn)?RECO[t]:[...(s.made[k]||[]),sn+' 10분 하기',sn+' 하나 해내기'];const n=own.map((_,i)=>own[(day+i)%own.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip',emo(statDef(k))+' '+n);b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
  const more=el('button','chip','↻ 다른 추천');more.onclick=()=>{recoShift++;recoBox()};
  $('reco').replaceChildren(el('b','','추천 퀘스트'),el('div','sub','누르면 오늘 목록에 바로 추가돼요'),...chips,more)
 }
@@ -153,15 +153,16 @@ const has=t=>s.defs.some(d=>d.t===t);
 const score=t=>has(t)?typeSum(t):total(); /* 빈 계열은 전체 점수 */
 const minScore=()=>Math.min(...Object.keys(S).map(score));
 const typeLabel=t=>s.defs.filter(d=>d.t===t).map(d=>d.n).join('+')||'총점';
-function fillStats(){$('stat').replaceChildren(...s.defs.map(d=>{const o=el('option','',d.n);o.value=d.id;return o}))}
+function fillStats(){$('stat').replaceChildren(...s.defs.map(d=>{const o=el('option','',emo(d)+' '+d.n);o.value=d.id;return o}))}
 let draft=null;
 const STAT_EX=[['운동','b'],['공부','m'],['자기계발','m'],['재테크','m'],['피부관리','c'],['건강','c'],['집안일','h'],['취미','h']];
 function statPanel(){
  const box=$('statset');box.hidden=!draft;if(!draft)return;
- const rows=draft.map((d,i)=>{const r=el('div','srow'),n=el('input'),t=el('select'),x=el('button','del','✕');
+ const rows=draft.map((d,i)=>{const r=el('div','srow'),n=el('input'),t=el('select'),x=el('button','del','✕'),m=el('select','emo');
+  m.setAttribute('aria-label','스탯 '+(i+1)+' 이모티콘');EMOS.forEach(v=>{const o=el('option','',v);o.value=v;m.append(o)});m.value=emo(d);m.onchange=()=>d.e=m.value;
   n.value=d.n;n.maxLength=6;n.placeholder='이름';n.setAttribute('aria-label','스탯 '+(i+1)+' 이름');n.oninput=()=>d.n=n.value;
   t.setAttribute('aria-label','스탯 '+(i+1)+' 계열');Object.entries(S).forEach(([k,v])=>{const o=el('option','',v+' · '+PETS.filter(p=>p.k===k)[0].n.replace('크레스티드 ',''));o.value=k;t.append(o)});t.value=d.t;t.onchange=()=>d.t=t.value;
-  x.setAttribute('aria-label','스탯 '+(i+1)+' 삭제');x.disabled=draft.length<=2;x.onclick=()=>{draft.splice(i,1);statPanel()};r.append(n,t,x);return r});
+  x.setAttribute('aria-label','스탯 '+(i+1)+' 삭제');x.disabled=draft.length<=2;x.onclick=()=>{draft.splice(i,1);statPanel()};r.append(m,n,t,x);return r});
  const add=el('button','chip','+ 스탯 추가'),ok=el('button','pri','저장'),no=el('button','chip','취소');
  add.hidden=draft.length>=8;add.onclick=()=>{draft.push({id:'x'+Date.now(),n:'',t:'b'});statPanel()};
  no.onclick=()=>{draft=null;statPanel()};ok.onclick=saveStats;
@@ -173,7 +174,7 @@ function saveStats(){
  if(draft.some(d=>!d.n.trim())){popup('bang','이름이 비었어요','스탯 이름을 모두 적어 주세요.');return}
  const keep=new Set(draft.map(d=>d.id)),gone=s.defs.filter(d=>!keep.has(d.id));
  const apply=()=>{gone.forEach(g=>{const to=(draft.find(d=>d.t===g.t)||draft[0]).id;s.stats[to]=(s.stats[to]||0)+(s.stats[g.id]||0);delete s.stats[g.id];s.quests.forEach(q=>{if(q.k===g.id)q.k=to})});
-  draft.forEach(d=>{s.stats[d.id]=s.stats[d.id]||0});s.defs=draft.map(d=>({id:d.id,n:d.n.trim(),t:d.t}));draft=null;showForm(false);statPanel();unlock();save();render()};
+  draft.forEach(d=>{s.stats[d.id]=s.stats[d.id]||0});s.defs=draft.map(d=>({id:d.id,n:d.n.trim(),t:d.t,...(d.e?{e:d.e}:{})}));draft=null;showForm(false);statPanel();unlock();save();render()};
  if(gone.length)popup('bang','스탯 삭제',gone.map(d=>d.n).join(', ')+' 스탯을 삭제해요. 점수와 퀘스트는 남은 스탯으로 옮겨져요.',[['저장한다',apply],['취소',null]]);else apply()
 }
 
@@ -184,3 +185,9 @@ function migrate(x){
 }
 const HINTS=['가벼운 할 일부터 적어보세요','작은 한 걸음이면 충분해요','펫이 먹이를 기다려요','오늘의 나, 뭐 해볼까?','1분짜리 일도 퀘스트예요','하나만 해도 불꽃이 켜져요'];
 let hintNo=0;
+
+/* 스탯 이모티콘 */
+const EMO={b:'💪',m:'📚',c:'✨',h:'🏠'},EMOS=['💪','🏃','📚','🧠','✨','🧴','💊','🏠','🧹','🍳','🎨','🎵','💰','❤️','🌱','⭐'];
+const emo=d=>d.e||STAT_EMO[d.n]||EMO[d.t];
+const STAT_EMO={'자기계발':'🌱','재테크':'💰','피부관리':'🧴','건강':'💊','집안일':'🧹','취미':'🎨'};
+const statTag=id=>emo(statDef(id))+' '+statName(id);
