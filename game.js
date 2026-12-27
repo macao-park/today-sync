@@ -8,6 +8,11 @@ parrot:["......rrr.....",".....ggggg....","....ggwkggg...","..dddgkkggg...",".dd
 turtle:["................","......GGGGG.....","....GGgGGGgG....","...GgGGGgGGGG...","ggGGGGgGGGgGGG..","gwkGGgGGGgGGGG..","ggkGdddddddddd..",".gg.dddddddddd..","....gg....gg...."],
 cat:["..n.......n...","..nn.....nn...","..nPnnnnnPn...","..nnnnnnnnn...","..nwknnnwkn...","..nkknnnkkn...","..nnnwPwnnn...","...nnwwwnn..n.","....nnnnn...n.","...nnwwwnn..n.","...nnwwwnnnn..","...ww...ww...."],
 shrimp:["......k.......","....kk.kkk....","..ccccccccc...",".ccccPPPccc...",".cccPwkPPPcc..",".ccPPkkcccPc..",".ccPPccccccc..",".cccPPPcwccc..",".ccccPcPPccc..","..ccccccccc..."],
+dog:["..............",".kk.....c.....","keek....k.....","keeeekkkk.....",".ecwec........",".eeeeek.....k.","..eeeeeeeeeek.","...eeecceeee..","...eeeeeeeee..","...ee.ee.ee...","...kk.kk.kk..."],
+axolotl:["..r.......r...",".r.r.....r.r..","..rPPPPPPPr...",".rPPPPPPPPPr..","..PwkPPPwkP...","..PkkPPPkkP...","..PPPmmmPPP...","...PPPPPPPPPP.","....PPPPPPPPPP","....P.P..P.PP."],
+hamster:["..yy....yy...",".yPyyyyyyPy..",".yyyyyyyyyy..",".ywkyyyywky..",".ykkyyyykky..","ywwwymmywwwy.","yywwwwwwwwyy.",".yywwwwwwyy..",".yyywwwwyyyy.","..ww....ww..."],
+rabbit:["..ee...ee....","..ePe..ePe...","..ePe..ePe...","..eee..eee...","..eeeeeeee...",".eewkeewkee..",".eekkeekkee..",".eeeePPeeee..","..eeeeeeee...","..eewwwwee.ww",".eeewwwweeeww","..ww....ww..."],
+hedgehog:["................","......n.n.n.....","....nnnnnnnnn...","...nnnhnnhnnnn..","..ssnnnnhnnnhnn.",".swksnnhnnnnnnnn","kskksnnnnhnnhnn.",".sssssnnnnnnnn..","...ss.....ss...."],
 g_b:["...nnn......","...nnn......","...ndn......","...nnn......","...nnnnn....","...nnnnnnnn.","...kkkkkkkk.","..c..c..c..."],
 g_m:["............",".kkkk..kkkk.","kcwckkkkcwck","kccck..kccck",".kkk....kkk."],
 g_c:["........ee..",".......ee..e",".......eeeee","......eee...",".....eee....","....eee.....","eeeeee......","e..ee.......","..ee........"],
@@ -34,7 +39,12 @@ const PETS=[
 {id:'parrot',n:'앵무새',k:'m',hint:'지능 30',d:'사라진 통신 음성을 흉내 낸다. 가끔 내 혼잣말도.'},
 {id:'turtle',n:'거북이',k:'c',hint:'민첩 30',d:'등껍질에 부품을 보관한다. 꺼내는 데 오래 걸린다.'},
 {id:'cat',n:'고양이',k:'h',hint:'매력 30',d:'사람의 감정을 감지한다. 모른 척도 잘한다.'},
-{id:'shrimp',n:'애완 새우',k:null,hint:'7일 연속',d:'빛나는 수조에서 오염된 데이터를 정화한다.'}];
+{id:'shrimp',n:'애완 새우',k:null,hint:'7일 연속',d:'빛나는 수조에서 오염된 데이터를 정화한다.'},
+{id:'dog',n:'로봇 강아지',k:'b',need:80,hint:'힘 80',d:'산책 로그를 꼬리 흔들기로 저장한다.'},
+{id:'axolotl',n:'우파루파',k:'m',need:80,hint:'지능 80',d:'물속에서 안테나 아가미로 전파를 듣는다. 늘 웃는 얼굴이다.'},
+{id:'hamster',n:'햄스터',k:'c',need:80,hint:'민첩 80',d:'쳇바퀴로 비상 전력을 만든다. 볼주머니에 나사를 숨긴다.'},
+{id:'rabbit',n:'토끼',k:'h',need:80,hint:'매력 80',d:'귀를 세우면 멀리서 우는 소리를 듣는다.'},
+{id:'hedgehog',n:'고슴도치',k:null,all:50,hint:'모든 스탯 50',d:'가시마다 잊힌 하루를 하나씩 꽂아 둔다.'}];
 const TREAS=[
 {id:'g_b',n:'중력 부츠',hint:'힘 50',ok:s=>s.stats.b>=50},{id:'g_m',n:'해독 안경',hint:'지능 50',ok:s=>s.stats.m>=50},
 {id:'g_c',n:'만능 렌치',hint:'민첩 50',ok:s=>s.stats.c>=50},{id:'g_h',n:'마음 수신기',hint:'매력 50',ok:s=>s.stats.h>=50},
@@ -48,16 +58,11 @@ const EVENTS=[
 {t:'엘리베이터 AI가 노래 한 소절을 해야 문을 열겠다고 한다.',c:[['열창한다','AI가 앙코르를 요청했다. 문은 더 늦게 열렸다.'],['계단으로 간다','등 뒤에서 AI의 서운한 한숨 소리가 들렸다.']]},
 {t:'스케이트보드를 탄 강아지가 택배 상자를 흘리고 간다.',c:[['쫓아가서 돌려준다','강아지가 명함을 줬다. 직함은 "배송 이사".'],['문 앞에 잘 둔다','5분 뒤 강아지가 별점 다섯 개를 남기고 갔다.']]}];
 const NPC={b:['하린','폐쇄 구역을 훤히 아는 배달 라이더 하린이 말했다. "그 단말기, 지하 선로에서도 신호가 잡히던데. 태워 줄까?"'],m:['도윤','도서관 구석의 남자 도윤은 단말기를 보자 얼굴이 굳었다. "그거, 내가 폐기했던 건데."'],c:['미자 할머니','수리점의 미자 할머니가 단말기를 두 번 두드리자 꺼진 화면이 살아났다. "기계는 말로 안 하면 손으로 하는 기라."'],h:['세오','비 오는 정류장에서 만난 안드로이드 세오가 물었다. "내가 누구를 기다렸는지 같이 기억해 줄래?"']};
-const ROUTE={b:['레인저','폐쇄된 해저터널 입구가 열렸다. 게코가 먼저 벽을 타고 내려간다. 도시가 숨긴 첫 번째 층이다.','터널 끝에는 잠든 해상도시가 있었다. 첫 발을 딛자 40년 만에 불이 켜졌다.'],m:['아크 해커','단말기 로그의 마지막 작성자는 미래의 나였다. 날짜는 내일이다.','암호가 풀렸다. 단말기는 지치지 말라고 내가 나에게 보낸 것이었다.'],c:['기계공학사','멈춘 도시 시계탑의 도면이 단말기에 떴다. 빠진 부품은 정확히 일곱 개.','시계탑이 다시 울렸다. 사람들이 처음으로 같은 시간에 고개를 들었다.'],h:['소환사','도시 관리 AI가 파업을 선언했다. 이유는 "아무도 고맙다고 안 해서".','광장 스크린에 인사가 가득 찼다. AI는 조금 울먹이며 복귀했다.']};
-const EPI={
-b:[['계단의 기록','22층까지 걸어 올라갔다. 옥상 문틈에 누가 남긴 쪽지. "여기까지 온 사람, 바다를 봐."'],['새벽 배달','하린의 뒷자리에서 잠든 도시를 가로질렀다. 가로등이 우리를 따라 하나씩 켜졌다.'],['게코의 지름길','벽을 타는 길은 나에게 지름길이 아니었다. 게코는 이해하지 못하는 눈치였다.'],['낡은 운동화','단말기가 내 걸음 수를 세다가 말했다. "어제의 당신보다 멀리 왔습니다."'],['방파제','파도 소리에 섞여 신호음이 들렸다. 세 번 짧게, 한 번 길게.'],['붕어빵 추격전','로봇 붕어빵이 굴러갔다. 전력 질주한 끝에 잡았는데 고맙다는 말은 없었다.']],
-m:[['지워진 페이지','도서관의 책 한 권이 37쪽만 비어 있었다. 단말기를 대자 글자가 떠올랐다.'],['앵무새의 증언','앵무새가 낯선 목소리로 말했다. "3번 부두, 자정." 그러고는 간식을 요구했다.'],['주석의 주석','누군가 책 여백에 내 글씨체로 메모를 남겼다. 나는 이 책을 처음 편다.'],['폐기된 논문','도윤의 서랍에서 제목 없는 원고가 나왔다. 첫 문장은 "내일은 설계할 수 있다".'],['밤의 열람실','불이 꺼진 뒤에도 책 넘기는 소리가 났다. 안내 로봇이 몰래 읽고 있었다.'],['암호 한 글자','하루 종일 붙든 암호에서 한 글자가 풀렸다. 그 글자는 "나"였다.']],
-c:[['고장 난 자판기','두드리는 순서를 바꾸자 자판기가 동전 대신 지도 조각을 뱉었다.'],['거북이의 서랍','거북이가 등껍질에서 나사 하나를 꺼냈다. 정확히 필요했던 크기였다. 사십 분 걸렸다.'],['정리의 마법','책상을 치우자 잃어버린 줄 알았던 내일의 계획이 나왔다.'],['수리점의 오후','할머니는 납땜하며 말했다. "급한 것부터 말고, 손에 잡히는 것부터."'],['신호등 조율','어긋난 신호등 타이밍을 맞췄다. 버스 기사님이 모자를 살짝 들어 보였다.'],['밀린 편지함','배달 로봇 속에 3년 묵은 편지가 끼어 있었다. 오늘 제자리를 찾았다.']],
-h:[['모르는 안부','"잘 지내?" 한 줄을 보냈다. 도시 어딘가의 가로등 하나가 분홍색으로 바뀌었다.'],['세오의 질문','"웃는 건 언제 배워?" 세오가 물었다. 대답 대신 같이 웃어 보았다.'],['고양이의 판정','고양이가 내 무릎에 올라왔다. 단말기에 "합격"이 떴다.'],['우산 하나','비를 맞던 안내 로봇에게 우산을 씌웠다. 다음 날 내 앞에만 길 안내가 떴다.'],['거울 앞','머리를 빗고 나왔더니 자동문이 평소보다 빨리 열렸다. 기분 탓일 것이다.'],['늦은 저녁','어묵 국물을 사이에 두고 긴 이야기를 들었다. 로봇도 외로운 날이 있다고 했다.']]};
+const ROUTE={b:['레인저'],m:['아크 해커'],c:['기계공학사'],h:['소환사']};
 const josa=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?'을':'를');
 const KEY='sync-game-v1';
 const today=()=>new Date().toLocaleDateString('sv-SE');
-const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'물 한 잔 마시기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'책상 정리하기',k:'c',rep:false},{id:4,n:'고마운 사람에게 연락하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[]});
+const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'물 한 잔 마시기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'책상 정리하기',k:'c',rep:false},{id:4,n:'고마운 사람에게 연락하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[],season:[],epDay:''});
 let s=fresh(),queue=[];
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.stats)s=Object.assign(fresh(),x,{start:x.start||x.day})}catch(e){}
 const $=id=>document.getElementById(id);
@@ -82,13 +87,18 @@ function next(){const m=queue.shift();if(!m){$('modal').style.display='none';ret
  (m.choices||[['확인',null]]).forEach(([label,fn])=>{const x=el('button','',label);x.onclick=()=>{if(fn)fn();next()};b.append(x)});
  $('modal').style.display='flex'}
 function logAdd(title,text){s.log.push({day:dayNo(),title,text})}
-function episode(k){const used=s.log.map(e=>e.title);let pool=EPI[k].filter(e=>!used.includes(e[0]));if(!pool.length)pool=Object.values(EPI).flat().filter(e=>!used.includes(e[0]));if(!pool.length)return;const [t,x]=pool[Math.floor(Math.random()*pool.length)];logAdd(t,x);popup('book','DAY '+dayNo()+' · '+t,x)}
+function episode(k){const i=s.season.length;if(i>=DAYS.length||s.epDay===s.day)return;s.epDay=s.day;
+ if(i===22)s.route=top1();
+ const d=DAYS[i],route=(i>=22&&i<33)||i>=55,key=route?(s.route||k):k,v=Object.values(s.stats);
+ let text=d[1]+'\n'+d[2+'bmch'.indexOf(key)];
+ if(i===65&&Math.min(...v)>=Math.max(...v)*.7)text=d[1]+'\n'+HIDDEN;
+ s.season.push({day:dayNo(),k:key,title:d[0],text});
+ popup('book',(i+1)+'/66 · '+d[0],text)}
 function unlock(){
- PETS.forEach(p=>{const ok=p.k?s.stats[p.k]>=30:s.streak>=7;if(ok&&!s.pets.includes(p.id)){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
+ PETS.forEach(p=>{const ok=p.k?s.stats[p.k]>=(p.need||30):p.all?Math.min(...Object.values(s.stats))>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
  Object.keys(NPC).forEach(k=>{if(s.stats[k]>=20&&!s.npc.includes(k)){s.npc.push(k);logAdd(josa(NPC[k][0])+' 만났다',NPC[k][1]);popup('npc_'+k,NPC[k][0]+' 등장!',NPC[k][1])}});
  TREAS.forEach(t=>{if(t.ok(s)&&!s.treas.includes(t.id)){s.treas.push(t.id);popup(t.id,'보물 발견!',josa(t.n)+' 손에 넣었다.')}});
- if(level()>=10&&!s.route){s.route=top1();popup('bang','루트 분기: '+ROUTE[s.route][0],ROUTE[s.route][1])}
- if(level()>=20&&!s.end){const v=Object.values(s.stats);s.end=Math.min(...v)>=Math.max(...v)*.7?'x':s.route;popup('book','결말에 도달했다','스토리집에서 확인하세요.')}
+
 }
 function lootBox(){popup('chest','랜덤 상자 도착!','무엇이 들어 있을까?',[['열어본다',()=>{const i=Math.floor(Math.random()*ITEMS.length);s.items[i]=(s.items[i]||0)+1;queue.unshift({key:'i'+i,title:s.items[i]>1?'또 나왔다!':'새 수집품!',text:ITEMS[i]});save();render()}]],'    ______\n   /_____/|\n  |  ??  | |\n  |______|/\n> 상자를 감지했다')}
 function randomEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];popup('bang','돌발 상황!',ev.t,ev.c.map(([label,result])=>[label,()=>{queue.unshift({key:'bang',title:label,text:result});if(!s.log.some(e=>e.text.endsWith(result)))logAdd('돌발: '+label,ev.t+' → '+result);save();render()}]))}
@@ -120,14 +130,14 @@ function scene(){
  draw(m,ME,80,98);
  if(L>=5){R(83,99,10,2,'#6fd6e8');R(82,100,2,3,'#6fd6e8')}
  if(L>=20){R(83,93,10,1,'#ffd27a');R(81,94,2,2,'#ffd27a');R(93,94,2,2,'#ffd27a');R(83,96,10,1,'#ffd27a')}
- const pos={gecko:[104,108],cat:[44,107],parrot:[104,78],turtle:[126,112],shrimp:[20,111]};
+ const pos={gecko:[102,108],cat:[60,101],parrot:[104,78],turtle:[126,112],shrimp:[2,113],dog:[40,109],axolotl:[140,56],hamster:[60,82],rabbit:[128,76],hedgehog:[22,113]};
  s.pets.forEach(id=>draw(m,SPR[id],...pos[id]));
  R(3,3,50,15,'#20243a');R(4,4,48,13,'#f8f8f0');m.fillStyle='#20243a';m.font='9px G,monospace';m.fillText('DAY '+dayNo(),8,14);
 }
 function tile(key,name,desc,locked,onclick){const t=el(onclick?'button':'div','tile'+(locked?' lock':''));if(key)t.append(icon(key,locked));t.append(el('div','',name),el('div','sub',desc));if(onclick)t.onclick=onclick;return t}
 function render(){
  const L=level();
- $('title').textContent=s.route&&L>=10?ROUTE[s.route][0]:L>=5?'각성자':'초보 모험가';
+ $('title').textContent=s.route&&s.season.length>=23?ROUTE[s.route][0]:L>=5?'각성자':'초보 모험가';
  $('lv').textContent='Lv.'+L+' '+rank(L)+'랭크';
  $('xp').style.width=(total()%40)/40*100+'%';$('xpt').textContent='NEXT '+(40-total()%40)+' XP';
  $('stats').replaceChildren(...Object.entries(S).map(([k,n])=>{const d=el('div','st',n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[k];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
@@ -135,14 +145,15 @@ function render(){
  const rows=s.quests.map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),el('span','t',q.n+(q.rep?' ↻':'')),el('span','sub',S[q.k]+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
- $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.00'+(i+1)+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.hint,true);const evo=p.k?s.stats[p.k]>=100:s.streak>=21;return tile(p.id,no+p.n,asleep?'Zz 자는 중':evo?'★ 진화':'동행 중',false,()=>popup(p.id,p.n,asleep?'쿨쿨… 퀘스트로 깨워 주세요.':p.d))}));
+ $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.hint,true);const evo=p.k?s.stats[p.k]>=(p.need?150:100):s.streak>=21;return tile(p.id,no+p.n,asleep?'Zz 자는 중':evo?'★ 진화':'동행 중',false,()=>popup(p.id,p.n,asleep?'쿨쿨… 퀘스트로 깨워 주세요.':p.d))}));
  $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,'획득'):tile(t.id,'???',t.hint,true)));
  $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,'×'+s.items[i]):tile('i'+i,'???','랜덤 상자',true)));
- const ch=[['프롤로그: 낡은 단말기',1,'2041년 부산. 택배함에 보낸 사람 없는 단말기가 들어 있었다. 화면에는 한 줄. "오늘을 해내면, 내일이 열립니다."'],['1장: 첫 신호',3,'단말기가 바다 쪽을 가리키며 깜빡인다. 수평선에 지도에 없는 불빛이 하나 떠 있다.'],['2장: 동기화',5,'거울 속 화면에 내 능력치가 떠올랐다. 이 도시에서 나만 보이는 글씨가 늘어난다.'],['3장: 갈림길',10,s.route?ROUTE[s.route][1]:''],['결말',20,s.end==='x'?'[히든] 네 개의 빛이 동시에 켜졌다. "어느 하나가 아니라 당신의 하루 전체가 열쇠였어요."':s.end?ROUTE[s.end][2]:'']];
+
  const open=new Set([...$('story').querySelectorAll('details[open]')].map(d=>d.dataset.k));
- const entry=(k,title,text)=>{const d=el('details');d.dataset.k=k;d.open=open.has(k);d.append(el('summary','',title),el('p','',text));return d};
- const main=el('div','term');main.append(el('div','','> MAIN STORY_'),...ch.map(([t,need,x],i)=>L>=need?entry('m'+i,t,x):el('div','sub','[잠김] Lv.'+need)));
- const logs=el('div','term');logs.append(el('div','','> 나의 기록 '+s.log.length+'편_'),...(s.log.length?s.log.map((e,i)=>entry('l'+i,'DAY '+e.day+' · '+e.title,e.text)).reverse():[el('div','sub','퀘스트를 완료하면 이야기가 쌓입니다.')]));
+ const entry=(k,title,text)=>{const d=el('details');d.dataset.k=k;d.open=open.has(k);const p=el('p','',text);p.style.whiteSpace='pre-line';d.append(el('summary','',title),p);return d};
+ const main=el('div','term');main.append(el('div','','> SEASON 1 · '+s.season.length+'/66_'),el('div','sub','하루 첫 퀘스트를 끝내면 한 편씩 열려요.'));
+ CHAPTERS.forEach(([name,a,b])=>{const done=s.season.slice(a-1,b);main.append(el('div','',(done.length?'■ ':'□ ')+(done.length?name:'???')+'  '+done.length+'/'+(b-a+1)));done.forEach((e,i)=>main.append(entry('s'+(a+i),(a+i)+'. '+e.title,e.text)))});
+ const logs=el('div','term');logs.append(el('div','','> 만남과 돌발 기록 '+s.log.length+'편_'),...s.log.map((e,i)=>entry('l'+i,'DAY '+e.day+' · '+e.title,e.text)).reverse());
  $('story').replaceChildren(main,logs);
  scene();
 }
