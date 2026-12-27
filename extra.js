@@ -108,11 +108,11 @@ function shareCard(){
 /* 운세 타이틀 · 추천 퀘스트 · 올클리어 */
 const FORTUNE=['뜻밖의 간식운','비둘기를 조심할 것','게코가 기분 좋은 날','작은 정리가 큰 행운','물 한 잔의 기적','반가운 연락이 올지도','미루던 일이 의외로 쉬운 날','계단에서 영감이 오는 날','양말 짝이 맞는 날','바닷바람이 응원하는 날','버스가 딱 맞춰 오는 날','새우가 춤추는 날','천천히 가도 이기는 날','칭찬 한마디가 돌아오는 날','책상 밑에서 보물 발견','하늘을 보면 좋은 일','점심 메뉴 대성공','할머니 전동의자 주의보','잊었던 동전이 나오는 날','첫 시작이 반인 날','웃음이 전염되는 날','낮잠의 유혹 주의','산책길에 답이 있는 날','오늘은 내가 주인공','고양이가 모른 척 도와주는 날','앵무새가 비밀을 흘리는 날','정리한 만큼 비워지는 날','용기 낸 만큼 열리는 날','따뜻한 국물이 당기는 날','작게 해도 크게 쌓이는 날','우산보다 여유를 챙길 날'];
 const fortune=()=>FORTUNE[Math.floor(Date.parse(s.day)/864e5)%FORTUNE.length];
-const RECO={b:['10분 걷기','스트레칭 5분','계단으로 올라가기','스쿼트 20개','일찍 눕기'],m:['책 10쪽 읽기','논문 한 편 초록 읽기','영어 문장 3개 말하기','뉴스 하나 요약하기','배운 것 한 줄 적기'],c:['책상 정리하기','메일함 비우기','설거지 바로 하기','내일 할 일 3개 적기','미룬 일 하나 끝내기'],h:['고마운 사람에게 연락하기','먼저 인사하기','칭찬 한마디 하기','하늘 사진 찍기','나를 위한 차 한 잔']};
+const RECO={b:['10분 걷기','스트레칭 5분','계단으로 올라가기','스쿼트 20개','플랭크 30초'],m:['책 10쪽 읽기','영어 문장 3개 말하기','강의 한 편 듣기','뉴스 하나 요약하기','배운 것 한 줄 적기'],c:['선크림 바르기','꼼꼼히 세안하기','마스크팩 하기','물 6잔 마시기','영양제 챙기기'],h:['설거지 바로 하기','빨래 돌리기','책상 정리하기','화분 물 주기','쓰레기 버리기']};
 let recoShift=0;
 function recoBox(){
  const day=Math.floor(Date.parse(s.day)/864e5)+recoShift,have=new Set(s.quests.map(q=>q.n));
- const chips=s.defs.map(({id:k,n:sn,t})=>{const own=sn===S[t]?RECO[t]:[...(s.made[k]||[]),sn+' 10분 하기',sn+' 하나 해내기'];const n=own.map((_,i)=>own[(day+i)%own.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip','+ '+n+' ('+sn+')');b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
+ const chips=s.defs.map(({id:k,n:sn,t})=>{const own=sn===S[t]||STAT_EX.some(x=>x[0]===sn)?RECO[t]:[...(s.made[k]||[]),sn+' 10분 하기',sn+' 하나 해내기'];const n=own.map((_,i)=>own[(day+i)%own.length]).find(x=>!have.has(x));if(!n)return;const b=el('button','chip','+ '+n+' ('+sn+')');b.onclick=()=>{rollDay();s.quests.push({id:Date.now(),n,k,rep:false,d:10});save();render()};return b}).filter(Boolean);
  const more=el('button','chip','↻ 다른 추천');more.onclick=()=>{recoShift++;recoBox()};
  $('reco').replaceChildren(el('b','','추천 퀘스트'),el('div','sub','누르면 오늘 목록에 바로 추가돼요'),...chips,more)
 }
@@ -155,6 +155,7 @@ const minScore=()=>Math.min(...Object.keys(S).map(score));
 const typeLabel=t=>s.defs.filter(d=>d.t===t).map(d=>d.n).join('+')||'총점';
 function fillStats(){$('stat').replaceChildren(...s.defs.map(d=>{const o=el('option','',d.n);o.value=d.id;return o}))}
 let draft=null;
+const STAT_EX=[['운동','b'],['공부','m'],['자기계발','m'],['재테크','m'],['피부관리','c'],['건강','c'],['집안일','h'],['취미','h']];
 function statPanel(){
  const box=$('statset');box.hidden=!draft;if(!draft)return;
  const rows=draft.map((d,i)=>{const r=el('div','srow'),n=el('input'),t=el('select'),x=el('button','del','✕');
@@ -164,8 +165,9 @@ function statPanel(){
  const add=el('button','chip','+ 스탯 추가'),ok=el('button','pri','저장'),no=el('button','chip','취소');
  add.hidden=draft.length>=8;add.onclick=()=>{draft.push({id:'x'+Date.now(),n:'',t:'b'});statPanel()};
  no.onclick=()=>{draft=null;statPanel()};ok.onclick=saveStats;
+ const ex=el('div');ex.append(el('div','sub','예시 · 누르면 추가돼요'),...STAT_EX.filter(([n])=>!draft.some(d=>d.n.trim()===n)).map(([n,t])=>{const b=el('button','chip','+ '+n+' ('+S[t]+')');b.onclick=()=>{if(draft.length>=8)return;draft.push({id:'x'+Date.now(),n,t});statPanel()};return b}));ex.hidden=draft.length>=8;
  const foot=el('div');foot.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';foot.append(add,no,ok);
- box.replaceChildren(el('b','','스탯 설정 (2~8개)'),el('div','sub','계열에 따라 펫과 스토리가 정해져요. 삭제한 스탯의 점수와 퀘스트는 같은 계열(없으면 첫 번째)로 옮겨져요.'),...rows,foot)
+ box.replaceChildren(el('b','','스탯 설정 (2~8개)'),el('div','sub','계열에 따라 펫과 스토리가 정해져요. 삭제한 스탯의 점수와 퀘스트는 같은 계열(없으면 첫 번째)로 옮겨져요.'),el('div','sub','힘: 운동 · 지능: 공부·자기계발 · 관리: 피부·건강 · 생활: 집안일'),...rows,ex,foot)
 }
 function saveStats(){
  if(draft.some(d=>!d.n.trim())){popup('bang','이름이 비었어요','스탯 이름을 모두 적어 주세요.');return}
@@ -174,3 +176,11 @@ function saveStats(){
   draft.forEach(d=>{s.stats[d.id]=s.stats[d.id]||0});s.defs=draft.map(d=>({id:d.id,n:d.n.trim(),t:d.t}));draft=null;showForm(false);statPanel();unlock();save();render()};
  if(gone.length)popup('bang','스탯 삭제',gone.map(d=>d.n).join(', ')+' 스탯을 삭제해요. 점수와 퀘스트는 남은 스탯으로 옮겨져요.',[['저장한다',apply],['취소',null]]);else apply()
 }
+
+/* 예전 기본 이름(민첩·매력)을 그대로 쓰던 기록은 새 기본 이름(관리·생활)으로 */
+function migrate(x){
+ if(x.v!==2){if(Array.isArray(x.defs))x.defs.forEach(d=>{if(d.id==='c'&&d.n==='민첩')d.n='관리';if(d.id==='h'&&d.n==='매력')d.n='생활'});x.v=2}
+ return x
+}
+const HINTS=['가벼운 할 일부터 적어보세요','작은 한 걸음이면 충분해요','펫이 먹이를 기다려요','오늘의 나, 뭐 해볼까?','1분짜리 일도 퀘스트예요','하나만 해도 불꽃이 켜져요'];
+let hintNo=0;
