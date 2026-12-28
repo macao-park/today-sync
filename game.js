@@ -62,7 +62,7 @@ const ROUTE={b:['레인저'],m:['아크 해커'],c:['기계공학사'],h:['소�
 const josa=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?'을':'를');
 const KEY='sync-game-v1';
 const today=()=>new Date().toLocaleDateString('sv-SE');
-const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'10분 걷기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'세수하고 보습하기',k:'c',rep:true},{id:4,n:'설거지 바로 하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[],v:2,name:'',defs:Object.entries(S).map(([id,n])=>({id,n,t:id})),made:{},clears:0,gag:0,gagDay:'',gagN:0,lv:null,look:null,team:null,bg:null,yest:null,season:[],epDay:'',rest:3,ember:null,fed:{},food:0,week:'',dmg:0,won:false,kills:0,hist:{},picks:{}});
+const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'10분 걷기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'세수하고 보습하기',k:'c',rep:true},{id:4,n:'설거지 바로 하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[],v:2,name:'',defs:Object.entries(S).map(([id,n])=>({id,n,t:id})),made:{},clears:0,gag:0,gagDay:'',gagN:0,lv:null,look:null,team:null,bg:null,season:[],epDay:'',rest:3,ember:null,fed:{},food:0,week:'',dmg:0,won:false,kills:0,hist:{},picks:{}});
 let s=fresh(),queue=[];
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.stats)s=Object.assign(fresh(),migrate(x),{start:x.start||x.day})}catch(e){}
 const $=id=>document.getElementById(id);
@@ -105,7 +105,7 @@ function unlock(){
 }
 function lootBox(){popup('chest','랜덤 상자 도착!','무엇이 들어 있을까?',[['열어본다',()=>{const i=Math.floor(Math.random()*ITEMS.length);s.items[i]=(s.items[i]||0)+1;queue.unshift({key:'i'+i,title:s.items[i]>1?'또 나왔다!':'새 수집품!',text:ITEMS[i]});save();render()}]],'    ______\n   /_____/|\n  |  ??  | |\n  |______|/\n> 상자를 감지했다')}
 function randomEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];popup('bang','돌발 상황!',ev.t,ev.c.map(([label,result])=>[label,()=>{queue.unshift({key:'bang',title:label,text:result});if(!s.log.some(e=>e.text.endsWith(result)))logAdd('돌발: '+label,ev.t+' → '+result);save();render()}]))}
-function rollDay(){const d=today();if(s.day===d)return false;s.yest={date:s.day,list:s.quests.filter(due).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:q.done,was:q.done}))};s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','DAY '+dayNo(),'새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
+function rollDay(){const d=today();if(s.day===d)return false;s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','DAY '+dayNo(),'새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
 function toggle(q){
  if(rollDay()){save();render();return}
  q.done=!q.done;s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?xp(q):-xp(q)));
@@ -137,7 +137,7 @@ function render(){
  $('lv').textContent='Lv.'+L+' '+rank(L)+'랭크';
  $('xp').style.width=(total()%40)/40*100+'%';$('xpt').textContent='NEXT '+(40-total()%40)+' XP';
  $('stats').replaceChildren(...s.defs.map(({id:k,n,t})=>{const d=tag('div','st',k,n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[t];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
- flameLine();bossBox();lateBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
+ flameLine();bossBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
  const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),qName(q),tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
  const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
@@ -157,14 +157,6 @@ function render(){
  $('story').replaceChildren(main,logs);
  scene();
 }
-const showBk=(msg,text,restoring)=>{$('bkbox').hidden=false;$('bkmsg').textContent=msg;$('bktext').value=text;$('bktext').readOnly=!restoring;$('bkgo').hidden=!restoring;$('bkbox').scrollIntoView({block:'center'})};
-$('backup').onclick=()=>{const code=JSON.stringify(s);showBk('아래 글을 전부 선택해 복사한 뒤 메모 앱에 보관하세요.',code,false);
- if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>{$('bkmsg').textContent='복사했어요. 메모 앱에 붙여넣어 보관하세요.'},()=>{})};
-$('bkclose').onclick=()=>{$('bkbox').hidden=true;$('bktext').value=''};
-$('restore').onclick=()=>showBk('보관한 백업 코드를 붙여넣으세요.','',true);
-$('bkgo').onclick=()=>{let x;try{x=JSON.parse($('bktext').value.trim())}catch(e){}
- if(!x||!x.stats||!Object.values(x.stats).every(Number.isFinite)||!Array.isArray(x.quests)){$('bkmsg').textContent='백업 코드가 아니거나 일부가 빠졌어요. 전체를 다시 붙여넣어 주세요.';return}
- popup('bang','기록을 복원할까요?','지금 기록은 백업한 기록으로 바뀝니다.',[['복원한다',()=>{s=Object.assign(fresh(),migrate(x));draft=null;statPanel();showForm(false);save();$('bkbox').hidden=true;rollDay();save();render()}],['취소',null]])};
 $('open').onclick=()=>{const opening=$('form').hidden;showForm(opening?null:false);if(opening)$('name').focus()};
 $('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(!n)return;rollDay();const mode=$('rep').value,days=[...$('days').querySelectorAll('.on')].map(b=>+b.dataset.d);
  if(mode==='week'&&!days.length){popup('bang','요일을 골라 주세요','반복할 요일을 하나 이상 눌러 주세요.');return}

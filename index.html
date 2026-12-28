@@ -39,7 +39,6 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 #dlg{width:100%;max-width:500px;max-height:80vh;overflow:auto}#dlg canvas{display:block;width:96px;margin:0 auto 6px}#dlg h3{font-size:15px}#dlg p{margin:4px 0 8px}#dlg button{display:block;width:100%;text-align:left;padding:7px 0}#dlg button::before{content:"▶ "}
 #dlg.term{box-shadow:none}
 .bk{flex:1;background:var(--paper);border:3px solid var(--ink);padding:6px}
-textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink);border-radius:0;padding:6px;margin:6px 0}
 .row{display:flex;gap:10px;align-items:center}.row canvas{width:40px;flex:none}
 #dlg p{white-space:pre-line}#cal{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-bottom:8px}.cell{border:1px solid var(--ink);text-align:center;font-size:10px;line-height:22px;background:#e4e4da}.cell.lo{background:#b9e39a}.cell.hi{background:#3f9a3f;color:#fff}.cell.rest{background:#8fb4ee}.cell.now{border:3px solid var(--red);line-height:18px}
 .chip{border:2px solid var(--ink);background:#fff;padding:5px 8px;margin:4px 4px 0 0;font-size:12px}
@@ -52,7 +51,6 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 #stage{position:relative}#daychip,#dress,#gag,#reload{position:absolute;background:var(--paper);border:2px solid var(--ink);padding:2px 8px;font-size:12px;font-weight:700;line-height:18px}#daychip{top:8px;left:8px}#reload{top:8px;right:8px}#dress{bottom:8px;right:8px}#gag{bottom:8px;left:8px}
 #bubble{position:absolute;bottom:27%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:12px;line-height:18px;white-space:nowrap}#bubble::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-7px;border:4px solid transparent;border-top-color:var(--ink);border-bottom:0;border-width:6px 4px 0}
 #fortune{font-size:12px;padding:4px 8px}#wardrobe .me{width:96px;display:block;margin:4px auto}#wardrobe .chip.on{background:var(--ink);color:#fff}#wardrobe .chip:disabled{opacity:.4}#wardrobe .swatch{width:32px;height:28px}#wardrobe .swatch.on{outline:3px solid var(--red)}
-#late summary{font-weight:700}#late .pick.q{width:100%}
 @media (prefers-reduced-motion:no-preference){#chal canvas.lit{animation:flicker .6s steps(1) infinite;transform-origin:50% 100%}#boss canvas.alive{animation:hover 1.2s steps(1) infinite}}
 @keyframes flicker{0%{transform:none}25%{transform:scale(.94,1.1)}50%{transform:scale(1.06,.95) skewX(3deg)}75%{transform:scale(.97,1.05) skewX(-3deg)}}
 @keyframes hover{0%{transform:none}25%{transform:translateY(-4px)}50%{transform:translateY(-4px) rotate(-6deg)}75%{transform:translateY(0) scale(1.08,.92)}}
@@ -77,16 +75,13 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 <div class="head"><b>오늘의 퀘스트</b><button id="open">+ 추가</button></div>
 <div class="box" id="form" hidden><form id="add"><b id="formtitle" style="width:100%" hidden>퀘스트 수정</b><input id="name" placeholder="가벼운 할 일부터 적어보세요" maxlength="60" autocomplete="off"><button class="pri" id="save">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><select id="rep" aria-label="반복" style="flex-basis:100%"><option value="none">반복 안 함</option><option value="daily">매일 반복</option><option value="week">요일 선택 반복</option></select><div id="days" hidden></div><label id="daterow" class="sub">날짜 <input type="date" id="date"></label></form><div id="reco"></div></div>
 <div class="box" id="quests"></div>
-<div class="box" id="late" hidden></div>
-<div style="display:flex;gap:6px;margin-bottom:6px"><button class="bk" id="backup">기록 백업</button><button class="bk" id="restore">불러오기</button></div>
 <button class="bk" id="cloudbtn" style="width:100%;margin-bottom:8px">폰·PC 연동</button>
 <div class="box" id="cloud" hidden>
-<form id="login"><input id="email" type="email" autocomplete="email" placeholder="이메일" aria-label="이메일" required><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" aria-label="비밀번호" required minlength="6"><button class="pri">로그인</button><button type="button" class="chip" id="signup">가입하기</button><button type="button" class="chip" id="forgot">비밀번호 재설정</button><div class="sub" style="width:100%">기록은 앱 운영자(마카오박)의 저장소에 보관돼요. 다른 곳에서 쓰지 않는 비밀번호를 권해요.</div></form>
+<form id="login"><input id="email" type="email" autocomplete="email" placeholder="이메일" aria-label="이메일" required><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" aria-label="비밀번호" required minlength="6"><input id="pw2" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더" aria-label="비밀번호 확인" hidden><button class="pri">로그인</button><button type="button" class="chip" id="signup">가입하기</button><button type="button" class="chip" id="forgot">비밀번호 재설정</button><div class="sub" style="width:100%">기록은 앱 운영자(마카오박)의 저장소에 보관돼요. 다른 곳에서 쓰지 않는 비밀번호를 권해요.</div></form>
 <div id="logged" hidden><b id="who"></b><div><button class="chip" id="syncnow">지금 동기화</button><button class="chip" id="logout">로그아웃</button></div></div>
 <div class="sub" id="cloudmsg" aria-live="polite"></div>
 </div>
 <button class="box row" id="about"><span><b>마카오박의 편지</b><br><span class="sub">소소한 행복을 모으는 이유</span></span></button>
-<div class="box" id="bkbox" hidden><div class="sub" id="bkmsg" aria-live="polite"></div><textarea id="bktext" rows="4" aria-label="백업 코드"></textarea><button class="pri" id="bkgo">이 코드로 복원</button> <button class="chip" id="bkclose">닫기</button></div>
 </section>
 <section id="p-pet" hidden><h1>펫 도감</h1><div class="box sub" id="food"></div><div id="dex"><div class="grid" id="pets"></div></div></section>
 <section id="p-bag" hidden><h1>가방</h1><h2>보물</h2><div class="grid" id="treas"></div><h2>랜덤 상자 수집품</h2><div class="grid" id="items"></div></section>
@@ -95,11 +90,11 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=29"></script>
-<script src="extra.js?v=29"></script>
-<script src="scene.js?v=29"></script>
-<script src="game.js?v=29"></script>
-<script src="cloud.js?v=29"></script>
-<script src="sync.js?v=29"></script>
+<script src="season.js?v=30"></script>
+<script src="extra.js?v=30"></script>
+<script src="scene.js?v=30"></script>
+<script src="game.js?v=30"></script>
+<script src="cloud.js?v=30"></script>
+<script src="sync.js?v=30"></script>
 </body>
 </html>

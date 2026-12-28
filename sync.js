@@ -45,13 +45,17 @@ async function sync(){
 const why=c=>({'auth/invalid-credential':'이메일이나 비밀번호가 맞지 않아요.','auth/email-already-in-use':'이미 가입한 이메일이에요. 로그인해 주세요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/invalid-email':'이메일 주소를 확인해 주세요.','auth/missing-password':'비밀번호를 입력해 주세요.','auth/too-many-requests':'시도가 많았어요. 잠시 뒤에 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'}[c]||'처리하지 못했어요. ('+c+')');
 const auth=async fn=>{say('확인 중…');try{await fn(q('email').value.trim(),q('pw').value);q('pw').value=''}catch(e){say(why(e.code))}};
 q('cloudbtn').onclick=()=>{q('cloud').hidden=!q('cloud').hidden;if(!q('cloud').hidden)q('cloud').scrollIntoView({block:'nearest'})};
-q('login').onsubmit=e=>{e.preventDefault();auth(C_.signIn)};
-q('signup').onclick=()=>{if(q('login').reportValidity())auth(C_.signUp)};
+const joining=on=>{q('pw2').hidden=!on;q('pw2').value='';q('pw').autocomplete=on?'new-password':'current-password'};
+q('login').onsubmit=e=>{e.preventDefault();joining(false);auth(C_.signIn)};
+q('signup').onclick=()=>{if(!q('login').reportValidity())return;
+ if(q('pw2').hidden){joining(true);q('pw2').focus();say('비밀번호를 한 번 더 입력하고 가입하기를 눌러 주세요.');return}
+ if(q('pw').value!==q('pw2').value){say('비밀번호가 서로 달라요. 다시 확인해 주세요.');return}
+ auth(C_.signUp)};
 q('forgot').onclick=async()=>{const e=q('email').value.trim();if(!e){say('이메일을 먼저 적어 주세요.');return}
  try{await C_.reset(e);say('재설정 메일을 보냈어요. 스팸함도 확인해 주세요.')}catch(x){say(why(x.code))}};
 q('syncnow').onclick=sync;
 q('logout').onclick=async()=>{await C_.signOut()};
-C_.onUser(u=>{user=u;asking=false;q('login').hidden=!!u;q('logged').hidden=!u;q('who').textContent=u?u.email:'';
+C_.onUser(u=>{user=u;asking=false;joining(false);q('login').hidden=!!u;q('logged').hidden=!u;q('who').textContent=u?u.email:'';
  q('cloudbtn').textContent=u?'폰·PC 연동 중':'폰·PC 연동';
  if(u)sync();else say('')});
 document.addEventListener('visibilitychange',()=>sync());

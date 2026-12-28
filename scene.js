@@ -1,4 +1,4 @@
-// 마을 화면: 배경·낮밤·말풍선·움직임·꾸미기·펫 동행/진화·어제 체크
+// 마을 화면: 배경·낮밤·말풍선·움직임·꾸미기·펫 동행/진화
 
 /* ---------- 캐릭터 꾸미기 ---------- */
 const STYLES=[['bob','단발',1],['short','숏컷',1],['long','긴 머리',3],['pony','포니테일',5],['bun','똥머리',8],['twin','양갈래',12]];
@@ -135,48 +135,14 @@ function wardrobe(){
   row('배경',BGS.map(([k,n,day])=>chip(dayNo()<day?'*** (DAY '+day+')':n,bgKey()===k,()=>{s.bg=k;save();render()},dayNo()<day))))
 }
 
-/* ---------- 어제 못 체크한 퀘스트 ---------- */
-const yday=()=>addDays(s.day,-1);
-function yList(){
- const y=yday();if(y<s.start)return null;
- if(!s.yest||s.yest.date!==y){const wd=new Date(y+'T12:00:00').getDay(),midnight=Date.parse(s.day+'T00:00:00');
-  s.yest={date:y,guess:true,list:s.quests.filter(q=>(q.rep||!q.done)&&(!q.days||q.days.includes(wd))&&!(q.date>y)&&q.id<midnight).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:false}))}}
- return s.yest
-}
-function lateToggle(q){
- if(q.was)return;const y=yday(),n=q.d>=20?2:1,k=s.stats[q.k]===undefined?s.defs[0].id:q.k;q.done=!q.done;
- s.stats[k]=Math.max(0,s.stats[k]+(q.done?q.d:-q.d));s.food+=q.done?n:-n;
- const before=s.hist[y];s.hist[y]=Math.max(0,(before>0?before:0)+(q.done?1:-1));
- if(monday()<=y)hit(q.done?1:-1);
- if(q.done){
-  if(!(before>0)){ /* 어제의 첫 완료: 불꽃 이어 붙이기 */
-   s.count=(s.count||0)+1;
-   if(!s.last||s.last<y){const now=s.day;s.day=y;streakUp();s.last=y;s.day=now}
-   else if(s.last===s.day){if(before===-1){s.rest=Math.min(MAXREST,s.rest+1);s.streak++}else if(s.ember&&s.ember.date===s.day){s.streak+=s.ember.streak+1;s.ember=null}}
-  }
-  const orig=s.quests.find(a=>a.id===q.id);if(orig&&!orig.rep&&!orig.done)s.quests=s.quests.filter(a=>a!==orig);
-  unlock()
- }
- save();render()
-}
-function lateBox(){
- const box=$('late'),data=yList();box.hidden=!data||!data.list.length;if(box.hidden)return;
- const open=box.querySelector('details')&&box.querySelector('details').open,d=el('details');d.open=!!open;
- const left=data.list.filter(q=>!q.done).length;
- d.append(el('summary','','어제 퀘스트 · 못 체크 '+left+'개'));
- if(data.guess&&s.hist[data.date]>0)d.append(el('div','sub','오늘만: 어제 '+s.hist[data.date]+'개를 체크했지만 어떤 것인지는 저장돼 있지 않아요. 이미 한 건 누르지 마세요.'));
- data.list.forEach(q=>{const b=el('button','pick q'+(q.done?' done':''));b.setAttribute('aria-pressed',!!q.done);b.disabled=!!q.was;b.append(el('span','cur',q.done?'★':'▶'),el('span','t',q.n),tag('span','sub',s.stats[q.k]===undefined?s.defs[0].id:q.k,q.was?'어제 완료':'+'+q.d));b.onclick=()=>lateToggle(q);d.append(b)});
- box.replaceChildren(d)
-}
 
-/* 레벨업 때 새 꾸미기 알림 */
 function levelGift(){
  const L=level();if(s.lv&&L>s.lv){const got=[...styleList().filter(v=>v[2]>s.lv&&v[2]<=L).map(v=>v[1]),...HAIRS.filter(v=>v[3]>s.lv&&v[3]<=L).map(v=>v[0]+' 머리색')];if(got.length)popup('crown','꾸미기 새 항목!','Lv.'+L+' 달성: '+got.join(', '))}
  s.lv=Math.max(L,s.lv||1)
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v29';
+const VERSION='v30';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
 function about(){
