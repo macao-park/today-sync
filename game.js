@@ -95,9 +95,12 @@ function episode(k){const i=s.season.length;if(i>=DAYS.length||s.epDay===s.day)r
  const text=storyText(i,key,i===65&&Math.min(...v)>=Math.max(...v)*.7);
  s.season.push({day:dayNo(),k:key,title:d[0],text});
  popup('book',(i+1)+'/66 · '+d[0],text);askPick()}
+// 마구 눌러서 다 열리지 않게: 보상은 하루 8개까지, 펫은 해낸 날 5일마다 하나씩
+const DAY_CAP=8,petDay=()=>1+5*s.pets.length;
+const paidToday=()=>s.paid&&s.paid.day===s.day?s.paid.n:s.quests.filter(q=>q.done).length;
 function unlock(){
  levelGift();
- PETS.forEach(p=>{const ok=p.k?score(p.k)>=(p.need||30):p.all?minScore()>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
+ PETS.forEach(p=>{const ok=p.k?score(p.k)>=(p.need||30):p.all?minScore()>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)&&(s.count||0)>=petDay()){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
  Object.keys(NPC).forEach(k=>{if(score(k)>=20&&!s.npc.includes(k)){s.npc.push(k);logAdd(josa(NPC[k][0])+' 만났다',NPC[k][1]);popup('npc_'+k,NPC[k][0]+' 등장!',NPC[k][1])}});
  TREAS.forEach(t=>{if(t.ok(s)&&!s.treas.includes(t.id)){s.treas.push(t.id);popup(t.id,'보물 발견!',josa(t.n)+' 손에 넣었다.')}});
 
@@ -107,16 +110,18 @@ function randomEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
 function rollDay(){const d=today();if(s.day===d)return false;s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','새 하루 시작','새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
 function toggle(q){
  if(rollDay()){save();render();return}
- q.done=!q.done;logQuest(q,q.done);s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?xp(q):-xp(q)));
- const food=xp(q)>=20?2:1;s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));
+ let n=paidToday();const paid=!q.done?n<DAY_CAP:q.paid!==false;if(!q.done)q.paid=paid;
+ q.done=!q.done;logQuest(q,q.done);if(paid){n=Math.max(0,n+(q.done?1:-1));s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?xp(q):-xp(q)))}s.paid={day:s.day,n};
+ const food=xp(q)>=20?2:1;if(paid)s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));
  if(q.done){
   s.made[q.k]=[q.n,...(s.made[q.k]||[]).filter(n=>n!==q.n)].slice(0,10);
   if(s.last!==s.day){streakUp();s.last=s.day;s.count=(s.count||0)+1;weekDone();episode(q.k)}
   rekindle();
   unlock();
-  if(!q.rolled){q.rolled=true;const r=Math.random();if(r<.25)lootBox();else if(r<.45)randomEvent()}
+  if(paid&&!q.rolled){q.rolled=true;const r=Math.random();if(r<.25)lootBox();else if(r<.45)randomEvent()}
   if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const got=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(got?'\n새 옷 획득: '+got[1]:'')+'\n보너스 상자를 드려요.',null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *');lootBox()}
   else party(q);
+  if(!paid&&!s.capNote?.[s.day]){s.capNote={[s.day]:1};popup('bang','오늘 보상은 여기까지','퀘스트 체크와 기록은 계속 돼요.\n경험치, 간식, 상자는 하루 '+DAY_CAP+'개까지 받아요.')}
  }
  save();render()
 }
@@ -143,7 +148,7 @@ function render(){
  const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
  if(later.length){const d=el('details','later');d.append(el('summary','sub','예정·다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(qName(q),editBtn(q),x);return r}));$('quests').append(d)}
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
- $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.k?typeLabel(p.k)+' '+(p.need||30):p.hint,true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
+ $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',(p.k?typeLabel(p.k)+' '+(p.need||30):p.hint)+' · 해낸 날 '+petDay()+'일',true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
  $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,'획득'):tile(t.id,'???',t.t?typeLabel(t.t)+' 50':t.hint,true)));
  $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,'×'+s.items[i]):tile('i'+i,'???','랜덤 상자',true)));
