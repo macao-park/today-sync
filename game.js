@@ -70,7 +70,10 @@ let editing=null;
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const xp=q=>q.d||10;
 const total=()=>Object.values(s.stats).reduce((a,b)=>a+b,0);
-const level=()=>1+Math.floor(total()/40);
+// 레벨 상한: 첫 7일은 하루 1레벨, 그 뒤로는 이틀에 1레벨. 넘친 경험치는 쌓여 있다가 반영된다
+const levelCap=()=>{const n=s.count||0;return n<=7?n+2:9+Math.ceil((n-7)/2)};
+const capped=()=>1+Math.floor(total()/40)>levelCap();
+const level=()=>Math.min(1+Math.floor(total()/40),levelCap());
 const rank=L=>L>=20?'S':L>=15?'A':L>=10?'B':L>=5?'C':L>=3?'D':'E';
 const top1=()=>Object.keys(S).sort((a,b)=>typeSum(b)-typeSum(a))[0];
 const dayNo=()=>Math.max(1,Math.round((Date.parse(today())-Date.parse(s.start))/864e5)+1);
@@ -140,7 +143,7 @@ function render(){
  const L=level();
  $('title').textContent=(s.name?s.name+' · ':'')+(s.route&&s.season.length>=23?ROUTE[s.route][0]:L>=5?'각성자':'초보 모험가');
  $('lv').textContent='Lv.'+L+' '+rank(L)+'랭크';
- $('xp').style.width=(total()%40)/40*100+'%';$('xpt').textContent='NEXT '+(40-total()%40)+' XP';
+ $('xp').style.width=(capped()?100:(total()%40)/40*100)+'%';$('xpt').textContent=capped()?'지금 단계 최고 레벨 · 해낸 날이 쌓이면 올라가요':'NEXT '+(40-total()%40)+' XP';
  $('stats').replaceChildren(...s.defs.map(({id:k,n,t})=>{const d=tag('div','st',k,n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[t];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
  flameLine();weekFire();roadBox();gaugeBox();habitBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
  const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),qName(q),tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
