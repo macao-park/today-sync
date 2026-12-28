@@ -65,8 +65,7 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 .house{display:block;width:100%;border:3px solid var(--ink);margin:6px 0;image-rendering:pixelated}#town .chip.on{background:var(--ink);color:#fff}#town .chip:disabled{opacity:.4}#town .code{display:flex;gap:8px;align-items:center;margin:6px 0}#town .code b{font-size:20px;letter-spacing:2px}#town form{margin:6px 0}#town form input{flex:1;text-transform:uppercase}
 .room{position:relative;margin:6px 0}.room .house{margin:0}.say{position:absolute;bottom:36%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:12px;line-height:18px;white-space:nowrap}.say::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-7px;border:4px solid transparent;border-top-color:var(--ink);border-bottom:0;border-width:6px 4px 0}
 .tagname{position:absolute;transform:translate(-50%,-100%);background:var(--paper);border:2px solid var(--ink);padding:0 5px;font-size:10px;line-height:15px;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:inherit;color:inherit}
-.road{display:block;width:100%;border:3px solid var(--ink);margin-bottom:6px;image-rendering:pixelated}#roadbox canvas{margin:6px 0 0}#weeks{display:flex;gap:3px;margin:6px 0}#weeks i{flex:1;height:26px;line-height:22px;text-align:center;font-style:normal;border:2px solid var(--ink);background:#e4e4da}#weeks i.got{background:#ffd23f}#weeks i.now{background:#fff;box-shadow:inset 0 0 0 2px #e8573f}
-#gauge .cells{display:none}
+.road{display:block;width:100%;border:3px solid var(--ink);margin-bottom:6px;image-rendering:pixelated}#roadbox canvas{margin:6px 0 0}#dlg canvas.chestpop{display:block;width:180px;margin:0 auto 8px;image-rendering:pixelated}#weeks{display:flex;gap:3px;margin:6px 0}#weeks i{flex:1;height:26px;line-height:22px;text-align:center;font-style:normal;border:2px solid var(--ink);background:#e4e4da}#weeks i.got{background:#ffd23f}#weeks i.now{background:#fff;box-shadow:inset 0 0 0 2px #e8573f}
 #splash{position:fixed;inset:0;z-index:99;background:#cfe8b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .3s}#splash.out{opacity:0;pointer-events:none}#splash canvas{width:96px;height:112px;image-rendering:pixelated}#splash strong{font-size:22px}#splash .load{width:160px;height:16px;border:3px solid var(--ink);background:#fff}#splash .load i{display:block;height:100%;background:#ffd23f;animation:loading 1.3s steps(8) forwards}@keyframes loading{from{width:0}to{width:100%}}#p-rec hr{border:0;border-top:2px dotted #c4c4b6;margin:10px 0}
 #daterow{width:100%;display:flex;gap:8px;align-items:center}#daterow input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:0;background:#fff;padding:6px;color:var(--ink);-webkit-appearance:none;min-height:36px}
 [hidden]{display:none!important}
@@ -82,7 +81,6 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <div class="box" id="statset" hidden></div>
 <div class="head"><b>오늘의 퀘스트</b><button id="open">+ 추가</button></div>
 <div class="box" id="gauge" hidden></div>
-<div class="box" id="roadbox"><b id="roadtitle"></b> <span class="sub" id="roadtext"></span><canvas id="road" class="road" width="180" height="72" role="img"></canvas></div>
 <div class="box" id="form" hidden><form id="add"><b id="formtitle" style="width:100%" hidden>퀘스트 수정</b><input id="name" placeholder="가벼운 할 일부터 적어보세요" maxlength="60" autocomplete="off"><button class="pri" id="save">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><select id="rep" aria-label="반복" style="flex-basis:100%"><option value="none">반복 안 함</option><option value="daily">매일 반복</option><option value="week">요일 선택 반복</option></select><div id="days" hidden></div><label id="daterow" class="sub">날짜 <input type="date" id="date"></label></form><div id="reco"></div></div>
 <div class="box" id="quests"></div>
 <div class="box row help" id="chal" role="button" tabindex="0"></div>
@@ -99,18 +97,18 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <section id="p-pet" hidden><h1>펫 도감</h1><div class="box sub" id="food"></div><div id="dex"><div class="grid" id="pets"></div></div></section>
 <section id="p-bag" hidden><h1>가방</h1><h2>보물</h2><div class="grid" id="treas"></div><h2>랜덤 상자 수집품</h2><div class="grid" id="items"></div></section>
 <section id="p-story" hidden><h1>스토리집</h1><div id="story"></div></section>
-<section id="p-rec" hidden><h1>기록</h1><div class="box"><b id="steptext"></b><div id="weeks"></div><div class="sub">해낸 날 7일이면 한 주 완주예요. 쉬어도 사라지지 않아요.</div><hr><div id="cal"></div><div class="sub">진한 칸 3개 이상 · 연한 칸 1~2개 · 파란 칸 휴식권</div><div class="sub" id="record"></div></div>
+<section id="p-rec" hidden><h1>기록</h1><div class="box" id="roadbox"><b id="roadtitle"></b> <span class="sub" id="roadtext"></span><canvas id="road" class="road" width="180" height="90" role="img"></canvas></div><div class="box"><b id="steptext"></b><div id="weeks"></div><div class="sub">해낸 날 7일이면 한 주 완주예요. 쉬어도 사라지지 않아요.</div><hr><div id="cal"></div><div class="sub">진한 칸 3개 이상 · 연한 칸 1~2개 · 파란 칸 휴식권</div><div class="sub" id="record"></div></div>
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="town">마을</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=42"></script>
-<script src="more.js?v=42"></script>
-<script src="extra.js?v=42"></script>
-<script src="scene.js?v=42"></script>
-<script src="road.js?v=42"></script>
-<script src="game.js?v=42"></script>
-<script src="cloud.js?v=42"></script>
-<script src="sync.js?v=42"></script>
-<script src="village.js?v=42"></script>
+<script src="season.js?v=43"></script>
+<script src="more.js?v=43"></script>
+<script src="extra.js?v=43"></script>
+<script src="scene.js?v=43"></script>
+<script src="road.js?v=43"></script>
+<script src="game.js?v=43"></script>
+<script src="cloud.js?v=43"></script>
+<script src="sync.js?v=43"></script>
+<script src="village.js?v=43"></script>
 </body>
 </html>
