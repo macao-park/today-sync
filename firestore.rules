@@ -24,11 +24,13 @@ service cloud.firestore {
     match /mail/{userId}/inbox/{mailId} {
       allow read, delete: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['from','name','type','msg','day'])
+        && request.resource.data.keys().hasOnly(['from','name','type','msg','day','text'])
         && request.resource.data.from == request.auth.uid
         && request.resource.data.type in ['cheer','steal','friend']
         && request.resource.data.name is string && request.resource.data.name.size() <= 16
         && request.resource.data.msg is int
+        && (!('text' in request.resource.data)
+          || (request.resource.data.text is string && request.resource.data.text.size() <= 40))
         && mailId == request.auth.uid + '_' + request.resource.data.type + '_' + request.resource.data.day;
     }
   }

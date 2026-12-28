@@ -73,9 +73,10 @@ const btn=(label,fn,cls)=>{const b=el('button',cls||'chip',label);b.type='button
 const change=()=>{if(window.touch)touch();save();townBox();publish()};
 const townError=e=>{const c=String((e&&e.code)||e);townMsg=c.includes('permission-denied')?'마을 규칙이 아직 게시되지 않았거나 허용되지 않는 요청이에요.':'지금은 마을에 연결할 수 없어요.';townBox()};
 
+let cheerDraft='';
 function townBox(){
  const box=$('town');if(!box||$('p-town').hidden)return;
- const typing=document.activeElement&&document.activeElement.id==='fcode';if(typing)return;
+ const typing=document.activeElement&&['fcode','cmsg'].includes(document.activeElement.id);if(typing)return;
  box.replaceChildren(visiting?visitView():homeView());
 }
 function homeView(){
@@ -101,6 +102,10 @@ function visitView(){
  d.append(el('b','',g.name+'의 집'),roomCanvas(g),el('div','sub','Lv.'+g.lv+(g.day===today()?' · 오늘 게이지 '+g.done+'/'+g.total:' · 오늘은 아직 안 왔어요')),el('div','sub','응원 도장 (하루 한 번)'));
  const sent=t=>(s.sent||{})[uid+t]===today();
  CHEERS.forEach((text,i)=>{const b=btn(text,()=>send(uid,'cheer',i));b.disabled=sent('cheer');d.append(b)});
+ // 직접 쓴 메시지도 하루 한 번의 응원 도장
+ const cform=el('form'),cin=el('input'),cbtn=el('button','pri','보내기');cform.id='cheerform';cin.id='cmsg';cin.maxLength=40;cin.placeholder='직접 쓰기 (40자까지)';cin.autocomplete='off';cin.setAttribute('aria-label','응원 메시지 직접 쓰기');
+ cin.value=cheerDraft;cin.oninput=()=>cheerDraft=cin.value;cin.disabled=cbtn.disabled=sent('cheer');
+ cform.append(cin,cbtn);cform.onsubmit=e=>{e.preventDefault();const text=cin.value.trim();if(!text)return;cin.blur();send(uid,'cheer',0,text)};d.append(cform);
  const steal=btn(sent('steal')?'오늘은 이미 서리했어요':'간식 1개 서리하기',()=>send(uid,'steal',0));steal.disabled=sent('steal');
  d.append(el('div','sub','장난'),steal,el('div'),btn('← 우리 집으로',()=>{visiting=null;townMsg='';townBox()}),btn('친구 삭제',()=>{if(!confirm(g.name+'님을 친구에서 삭제할까요?'))return;s.friends=friends().filter(x=>x.uid!==uid);delete guests[uid];keepGuests();visiting=null;change()}));
  if(townMsg)d.append(el('div','sub',townMsg));
@@ -120,13 +125,15 @@ async function addFriend(code){
   const g=await loadFriend(uid);if(!g){townMsg='친구가 앱을 한 번 열면 추가할 수 있어요.';townBox();return}
   s.friends=[...friends(),{uid,name:g.name}];keepGuests();townMsg=g.name+'님과 친구가 됐어요!';change();scene();
   send(uid,'friend',0)}catch(e){townError(e)}}
-async function send(uid,type,msg){
+async function send(uid,type,msg,text){
  if(!me())return;const key=uid+type,day=today();
- try{await CLOUD.mail(uid,{from:me().uid,name:str(s.name,8)||'친구',type,msg,day});
+ try{await CLOUD.mail(uid,{from:me().uid,name:str(s.name,8)||'친구',type,msg,day,...(text?{text:text.slice(0,40)}:{})});
   if(type==='steal'){s.food=Math.max(0,s.food)+1;townMsg='살금살금… 간식 1개 획득! 친구에게 흔적이 남았어요.'}
-  else if(type==='cheer')townMsg='응원 도장을 보냈어요.';
+  else if(type==='cheer'){townMsg='응원 도장을 보냈어요.';cheerDraft=''}
   else return;
- }catch(e){if(!String(e&&e.code).includes('permission-denied')){townError(e);return}townMsg='오늘은 이미 보냈어요.'}
+ }catch(e){if(!String(e&&e.code).includes('permission-denied')){townError(e);return}
+  if(text){townMsg='보내지 못했어요. 오늘 이미 보냈거나, 저장 규칙이 아직 바뀌지 않았어요.';townBox();return}
+  townMsg='오늘은 이미 보냈어요.'}
  s.sent=Object.assign({},s.sent,{[key]:day});change();render()}
 let reading=false;
 async function readMail(){
@@ -134,7 +141,7 @@ async function readMail(){
  try{for(const m of await CLOUD.inbox(me().uid)){
    await CLOUD.drop(me().uid,m.id);
    const name=str(m.name,8)||'친구';
-   if(m.type==='cheer')popup('bang',name+'의 응원 도장','"'+(CHEERS[m.msg]||CHEERS[0])+'"');
+   if(m.type==='cheer')popup('bang',name+'의 응원 도장','"'+(str(m.text,40)||CHEERS[m.msg]||CHEERS[0])+'"');
    else if(m.type==='steal'){const had=s.food>0;if(had)s.food--;popup('bang','서리 발생!',name+(had?'님이 펫 간식 1개를 슬쩍해 갔어요. 놀러 가서 되찾아 올까요?':'님이 서리하러 왔다가 빈 바구니를 보고 돌아갔어요.'));if(window.touch)touch();save();render()}
    else if(m.type==='friend'&&typeof m.from==='string'&&!friends().some(f=>f.uid===m.from)){
     popup('bang',name+'님이 친구로 추가했어요','나도 친구로 추가할까요?',[['추가한다',async()=>{try{const g=await loadFriend(m.from);if(g&&!friends().some(f=>f.uid===m.from)){s.friends=[...friends(),{uid:m.from,name:g.name}];keepGuests();change();scene()}}catch(e){townError(e)}}],['나중에',null]])}
