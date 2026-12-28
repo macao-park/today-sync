@@ -57,16 +57,10 @@ let roadF=0,roadPos=null,roadWeek=-1,roadAnim=0;
 function drawWeek(){const r=roadState();paintRoad($('road'),r,roadPos??r.pos,roadF)}
 function roadBox(){
  const r=roadState(),cv=$('road');
- $('roadtitle').textContent=(r.w+1)+'주차 길';if($('p-rec').hidden&&roadPos!==null){stamps(r);return}$('roadtext').textContent=roadText(r);cv.setAttribute('aria-label',(r.w+1)+'주차 길, '+roadText(r));
+ $('roadtitle').textContent=(r.w+1)+'주차 길';if($('p-rec').hidden&&roadPos!==null)return;$('roadtext').textContent=roadText(r);cv.setAttribute('aria-label',(r.w+1)+'주차 길, '+roadText(r));
  const from=roadWeek===r.w&&roadPos!==null?roadPos:r.pos;roadWeek=r.w;cancelAnimationFrame(roadAnim);
  if(still()||Math.abs(from-r.pos)<.001){roadPos=r.pos;drawWeek()}
  else{let t0;const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/1100);roadPos=from+(r.pos-from)*k;roadF=Math.floor(t/130);drawWeek();if(k<1)roadAnim=requestAnimationFrame(step)};roadPos=from;drawWeek();roadAnim=requestAnimationFrame(step)}
- stamps(r)
-}
-function stamps(r){
- const n=r.n,full=n>=66?WEEKS:Math.floor(n/7),box=$('weeks');
- box.replaceChildren(...Array.from({length:WEEKS},(_,i)=>el('i',i<full?'got':i===full?'now':'',i<full?'★':String(i+1))));
- $('steptext').textContent='해낸 날 '+n+'일 · '+full+'주 완주'
 }
 setInterval(()=>{if(document.hidden||$('p-rec').hidden)return;roadF++;drawWeek()},450);
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('[data-p=rec]'))setTimeout(roadBox,0)});

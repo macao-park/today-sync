@@ -82,10 +82,14 @@ const CHOICES={
 function askPick(){Object.entries(CHOICES).forEach(([n,[q,opts]])=>{if(s.season.length>=n&&!s.picks[n]&&!queue.some(m=>m.title==='선택의 순간 '+n))popup('bang','선택의 순간 '+n,q,opts.map(([label,result])=>[label,()=>{s.picks[n]=label+' → '+result;queue.unshift({key:'book',title:label,text:result});save();render()}]))})}
 
 /* 달력 · 자랑 카드 */
+// 해낸 날마다 불꽃 한 칸. 한 줄 7칸이 한 주
 function calendar(){
- const first=Math.max(1,dayNo()-65),cells=[];
- for(let n=first;n<first+66;n++){const d=addDays(s.start,n-1),v=s.hist[d]||0,c=el('div','cell'+(v<0?' rest':v>=3?' hi':v>0?' lo':'')+(d===s.day?' now':''),n);c.setAttribute('aria-label','DAY '+n+(v<0?' 휴식':' 퀘스트 '+v+'개'));cells.push(c)}
- $('cal').replaceChildren(...cells);
+ const n=Math.min(66,s.count||0),days=Object.keys(s.hist).filter(d=>s.hist[d]>0).sort();
+ $('cal').replaceChildren(...Array.from({length:66},(_,i)=>{
+  const no=i+1,lit=no<=n,v=lit?s.hist[days[days.length-n+i]]||1:0,week=Math.ceil(no/7)*7,
+   c=el('div','fc'+(lit?' lit'+(v>=3?'':' small')+(week<=n||n>=66?' week':'')+(no===n?' latest':''):no===n+1?' next':''));
+  if(lit)c.append(icon('flame'));else c.textContent=no;
+  c.setAttribute('aria-label',no+'일차 '+(lit?'해냄':'아직'));return c}));
  $('record').textContent='완료한 날 '+(s.count||0)+'일 · 보스 퇴치 '+s.kills+' · 펫 '+s.pets.length+'/10'+' · 올클리어 '+s.clears+'번 (3·10·20번에 새 옷)'
 }
 function shareCard(){
