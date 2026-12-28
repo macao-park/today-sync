@@ -83,6 +83,7 @@ function popup(key,title,text,choices,art){queue.push({key,title,text,choices,ar
 function next(){const m=queue.shift();if(!m){$('modal').style.display='none';return}
  const b=$('dlg');b.className=m.art?'term':'box';b.replaceChildren();
  if(m.art){const p=el('pre','art');b.append(p);const lines=m.art.split('\n');let i=0;const step=()=>{if(i<lines.length&&p.isConnected!==false){p.textContent+=lines[i++]+'\n';setTimeout(step,110)}};step()}
+ if(m.x){const x=el('button','xbtn','✕');x.setAttribute('aria-label','닫기');x.onclick=()=>next();b.append(x)}
  if(m.key)b.append(icon(m.key));
  b.append(el('h3','',m.title),el('p','',m.text));
  (m.choices||[['확인',null]]).forEach(([label,fn])=>{const x=el('button','',label);x.onclick=()=>{if(fn)fn();next()};b.append(x)});

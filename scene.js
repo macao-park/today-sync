@@ -176,7 +176,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v26';
+const VERSION='v27';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
 function about(){
@@ -190,13 +190,13 @@ const GAGS=[['왕이 넘어지면?','킹콩'],['오리가 얼면?','언덕'],['�
 const LAUGH=['…풉','(게코가 혼자 빵 터졌다)','미안해요, 참을 수가 없었어요','웃었죠? 방금 웃었죠?','(앵무새가 고개를 저었다)','이건 좀 자신 있었는데'];
 const GAG_MAX=3; /* 하루에 볼 수 있는 개수 */
 const gagUsed=()=>s.gagDay===today()?s.gagN:0;
-const gagFull={key:'gecko',title:'오늘의 웃음은 다 먹었어요',text:'하루 '+GAG_MAX+'스푼까지예요. 내일 새로 채워 둘게요.'};
+const gagFull={x:true,key:'gecko',title:'오늘의 웃음은 다 먹었어요',text:'하루 '+GAG_MAX+'스푼까지예요. 내일 새로 채워 둘게요.',choices:[]};
 function gag(){
  if(gagUsed()>=GAG_MAX)return gagFull;
  const i=(s.gag||0)%GAGS.length,[q,a]=GAGS[i];
  const reveal=()=>{s.gagN=gagUsed()+1;s.gagDay=today();s.gag=i+1;save();const left=GAG_MAX-s.gagN;
-  queue.unshift({key:'gecko',title:a+'!',text:LAUGH[i%LAUGH.length]+'\n\n'+(left?'오늘 남은 웃음 '+left+'스푼':'오늘의 웃음은 여기까지! 내일 또 만나요.'),choices:left?[['한 스푼 더',()=>queue.unshift(gag())],['닫기',null]]:[['닫기',null]]})};
- return {key:'gecko',title:'웃음 한 스푼 ('+(gagUsed()+1)+'/'+GAG_MAX+')',text:q,choices:[['정답 보기',reveal],['닫기',null]]}
+  queue.unshift({x:true,key:'gecko',title:a+'!',text:LAUGH[i%LAUGH.length]+'\n\n'+(left?'오늘 남은 웃음 '+left+'스푼':'오늘의 웃음은 여기까지! 내일 또 만나요.'),choices:left?[['한 스푼 더',()=>queue.unshift(gag())]]:[]})};
+ return {x:true,key:'gecko',title:'웃음 한 스푼 ('+(gagUsed()+1)+'/'+GAG_MAX+')',text:q,choices:[['정답 보기',reveal]]}
 }
 function openGag(){queue.push(gag());if($('modal').style.display!=='flex')next()}
 
