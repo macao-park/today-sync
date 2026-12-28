@@ -40,7 +40,7 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 #dlg.term{box-shadow:none}
 .bk{flex:1;background:var(--paper);border:3px solid var(--ink);padding:6px}
 .row{display:flex;gap:10px;align-items:center}.row canvas{width:40px;flex:none}
-#dlg p{white-space:pre-line}#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.fc{height:38px;display:flex;align-items:center;justify-content:center;border:2px solid #c4c4b6;background:#e4e4da;font-size:11px;color:#8a8a80}.fc canvas{width:22px;height:auto;image-rendering:pixelated}.fc.lit{border-color:var(--ink);background:#fff1cc}.fc.lit.small canvas{width:15px}.fc.week{background:#ffd23f}.fc.next{border:3px dashed var(--red);background:#fff;color:var(--ink)}@media (prefers-reduced-motion:no-preference){.fc.latest canvas{animation:flicker .6s steps(1) infinite;transform-origin:50% 100%}}
+#dlg p{white-space:pre-line}#weekfire{cursor:pointer}.fweek{display:flex;gap:4px;margin:8px 0 6px}.fweek .fc{flex:1;min-width:0}#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.fc{height:38px;display:flex;align-items:center;justify-content:center;border:2px solid #c4c4b6;background:#e4e4da;font-size:11px;color:#8a8a80}.fc canvas{width:22px;height:auto;image-rendering:pixelated}.fc.lit{border-color:var(--ink);background:#fff1cc}.fc.lit.small canvas{width:15px}.fc.week{background:#ffd23f}.fc.next{border:3px dashed var(--red);background:#fff;color:var(--ink)}@media (prefers-reduced-motion:no-preference){.fc.latest canvas{animation:flicker .6s steps(1) infinite;transform-origin:50% 100%}}
 .chip{border:2px solid var(--ink);background:#fff;padding:5px 8px;margin:4px 4px 0 0;font-size:12px}
 #days{display:flex;gap:4px;width:100%}.day{flex:1;border:2px solid var(--ink);background:#fff;padding:6px 0}.day.on{background:var(--ink);color:#fff}.later{border-top:2px dotted #c4c4b6;padding:6px 0 0}
 #party{position:fixed;inset:0;z-index:20;background:#10142a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
@@ -52,7 +52,7 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 #bubble{position:absolute;bottom:31%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:12px;line-height:18px;white-space:nowrap}#bubble::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-7px;border:4px solid transparent;border-top-color:var(--ink);border-bottom:0;border-width:6px 4px 0}
 .habit{padding:8px 0;border-bottom:2px dotted #c4c4b6}.htop{display:flex;justify-content:space-between;gap:8px}.hdays{display:flex;gap:3px;margin-top:4px}.hpick{display:block;width:100%;text-align:left;padding:10px 4px;background:none;border:0;border-bottom:2px dotted #c4c4b6;font:inherit;color:#a8a89c}.hpick.on{color:var(--ink)}.hdays i{flex:1;height:24px;display:flex;align-items:center;justify-content:center;line-height:1;font-style:normal;font-size:11px;border:2px solid var(--ink)}.hdays i.on{color:#fff;text-shadow:0 1px 0 var(--ink)}.hdays i.now{background:#fff;box-shadow:inset 0 0 0 2px #e8573f}.hdays i.miss{background:#fff}.hdays i.off,.hdays i.fut{border-color:#c4c4b6;color:#a8a89c}#qhead{margin-top:8px}
 #fortune{font-size:12px;padding:4px 8px}#wardrobe .me{width:96px;display:block;margin:4px auto}#wardrobe .chip.on{background:var(--ink);color:#fff}#wardrobe .chip:disabled{opacity:.4}#wardrobe .swatch{width:32px;height:28px}#wardrobe .swatch.on{outline:3px solid var(--red)}
-@media (prefers-reduced-motion:no-preference){#chal canvas.lit{animation:flicker .6s steps(1) infinite;transform-origin:50% 100%}#boss canvas.alive{animation:hover 1.2s steps(1) infinite}}
+@media (prefers-reduced-motion:no-preference){#chal canvas.lit{animation:flicker .6s steps(1) infinite;transform-origin:50% 100%}}
 @keyframes flicker{0%{transform:none}25%{transform:scale(.94,1.1)}50%{transform:scale(1.06,.95) skewX(3deg)}75%{transform:scale(.97,1.05) skewX(-3deg)}}
 @keyframes hover{0%{transform:none}25%{transform:translateY(-4px)}50%{transform:translateY(-4px) rotate(-6deg)}75%{transform:translateY(0) scale(1.08,.92)}}
 .help{position:relative;cursor:pointer}.help::after{content:"?";position:absolute;top:6px;right:6px;width:16px;height:16px;line-height:14px;text-align:center;border:2px solid var(--ink);font-size:11px;font-weight:700}#about{width:100%;text-align:left}#about canvas{width:88px;flex:none}#dlg canvas:first-child:not(:only-of-type),#dlg canvas{image-rendering:pixelated}#wardrobe .swatch{font-size:9px}
@@ -84,7 +84,7 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <div class="box" id="fortune" style="text-align:center;font-weight:700;"></div>
 <div class="box"><div style="display:flex;justify-content:space-between"><span><b id="title"></b> <button id="rename" aria-label="캐릭터 이름 바꾸기">✎</button></span><span id="lv"></span></div><div class="bar"><i id="xp"></i></div><div class="sub" id="xpt"></div><div class="stats" id="stats"></div><div style="text-align:right"><button class="sub" id="statbtn">⚙ 스탯 설정</button></div></div>
 <div class="box" id="statset" hidden></div>
-<div class="box row help" id="boss" role="button" tabindex="0"></div>
+<div class="box" id="weekfire" role="button" tabindex="0" aria-label="이번 주 불꽃, 누르면 기록으로"></div>
 <button class="bk" id="cloudbtn" style="width:100%;margin-bottom:8px">폰·PC 연동</button>
 <div class="box" id="cloud" hidden>
 <form id="login"><input id="email" type="email" autocomplete="email" placeholder="이메일" aria-label="이메일" required><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" aria-label="비밀번호" required minlength="6"><input id="pw2" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더" aria-label="비밀번호 확인" hidden><button class="pri">로그인</button><button type="button" class="chip" id="signup">가입하기</button><button type="button" class="chip" id="forgot">비밀번호 재설정</button><div class="sub" style="width:100%">기록은 앱 운영자(마카오박)의 저장소에 보관돼요. 다른 곳에서 쓰지 않는 비밀번호를 권해요.</div></form>
@@ -101,15 +101,15 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="town">마을</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=48"></script>
-<script src="more.js?v=48"></script>
-<script src="extra.js?v=48"></script>
-<script src="scene.js?v=48"></script>
-<script src="road.js?v=48"></script>
-<script src="history.js?v=48"></script>
-<script src="game.js?v=48"></script>
-<script src="cloud.js?v=48"></script>
-<script src="sync.js?v=48"></script>
-<script src="village.js?v=48"></script>
+<script src="season.js?v=49"></script>
+<script src="more.js?v=49"></script>
+<script src="extra.js?v=49"></script>
+<script src="scene.js?v=49"></script>
+<script src="road.js?v=49"></script>
+<script src="history.js?v=49"></script>
+<script src="game.js?v=49"></script>
+<script src="cloud.js?v=49"></script>
+<script src="sync.js?v=49"></script>
+<script src="village.js?v=49"></script>
 </body>
 </html>

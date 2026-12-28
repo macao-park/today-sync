@@ -108,7 +108,7 @@ function rollDay(){const d=today();if(s.day===d)return false;s.quests=s.quests.f
 function toggle(q){
  if(rollDay()){save();render();return}
  q.done=!q.done;logQuest(q,q.done);s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?xp(q):-xp(q)));
- const food=xp(q)>=20?2:1;s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));hit(q.done?1:-1);
+ const food=xp(q)>=20?2:1;s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));
  if(q.done){
   s.made[q.k]=[q.n,...(s.made[q.k]||[]).filter(n=>n!==q.n)].slice(0,10);
   if(s.last!==s.day){streakUp();s.last=s.day;s.count=(s.count||0)+1;weekDone();episode(q.k)}
@@ -137,7 +137,7 @@ function render(){
  $('lv').textContent='Lv.'+L+' '+rank(L)+'랭크';
  $('xp').style.width=(total()%40)/40*100+'%';$('xpt').textContent='NEXT '+(40-total()%40)+' XP';
  $('stats').replaceChildren(...s.defs.map(({id:k,n,t})=>{const d=tag('div','st',k,n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[t];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
- flameLine();bossBox();roadBox();gaugeBox();habitBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
+ flameLine();weekFire();roadBox();gaugeBox();habitBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
  const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),qName(q),tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
  const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
@@ -172,7 +172,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay()
 $('share').onclick=shareCard;
 $('gag').onclick=openGag;
 s.lv=s.lv||level();
-$('chal').onclick=helpFlame;$('boss').onclick=helpBoss;
+$('chal').onclick=helpFlame;$('weekfire').onclick=()=>document.querySelector('#nav [data-p=rec]').click();
 $('about').prepend(maker());$('about').onclick=about;
 $('dress').onclick=()=>{dressing=!dressing;wardrobe();if(dressing)$('wardrobe').scrollIntoView({block:'nearest'})};
 $('bubble').onclick=$('map').onclick=()=>{talkShift++;scene()};

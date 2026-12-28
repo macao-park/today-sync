@@ -1,12 +1,6 @@
-// 불꽃 · 펫 돌보기 · 주간 보스 · 달력 · 갈림길 선택 · 자랑 카드
+// 불꽃 · 펫 돌보기 · 달력 · 갈림길 선택 · 자랑 카드
 const FLAME=["....r.....","...rr.....","...rrr..r.","..rryrr.r.",".rryyrrrr.",".ryyddyrr.","rryddddyrr","ryyddwdyyr",".ryddddyr.","..rrrrrr.."];
-const BOSS=[
-{n:'미루기 슬라임',pal:{a:'#7ac96a',z:'#4e9a3a'},s:0},{n:'늦잠 골렘',pal:{a:'#a9a9a0',z:'#6b6b63'},s:1},
-{n:'방전 유령',pal:{a:'#cdefff',z:'#7fb8d8'},s:2},{n:'걱정 먹구름',pal:{a:'#8a86b0',z:'#55517a'},s:2},{n:'핑계 문어',pal:{a:'#f08a8a',z:'#c0504d'},s:0}];
-const BSPR=[["................",".....kkkkkk.....","...kkaaaaaakk...","..kaawaaaaaaak..",".kaaaaaaaaaaaak.",".kaawkaaaawkaak.","kaaakkaaaakkaaak","kaaaaakkkkaaaaak","kzaaaaaaaaaaaazk",".kkkkkkkkkkkkkk."],
-["...kkkkkkkkkk...","...kaaaaaaaak...","...kawkaawkak...","...kaakkkkaak...","kkkkkaaaaaakkkkk","kaakaaazzaaakaak","kaakaazzzzaakaak","kkkkaaazzaaakkkk","...kaaakkaaak...","...kkkk..kkkk..."],
-[".....kkkkkk.....","...kkaaaaaakk...","..kaaaaaaaaaak..","..kawkaaaawkak..","..kakkaaaakkak..","..kaaaakkaaaak..","..kaaaakkaaaak..","..kaaaaaaaaaak..","..kazkazzakzak..","..kk.kk..kk.kk.."]];
-const BOSS_HP=15,MAXREST=5,EVO=[0,5,15];
+const MAXREST=5,EVO=[0,5,15];
 const dstr=t=>new Date(t).toLocaleDateString('sv-SE');
 const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dstr(x)};
 const gapDays=()=>s.last?Math.max(0,Math.round((Date.parse(s.day)-Date.parse(s.last))/864e5)-1):0;
@@ -61,18 +55,7 @@ function feed(p){
  save();render()
 }
 
-/* 주간 보스 */
-const monday=()=>{const d=new Date(s.day+'T12:00:00');return addDays(s.day,-((d.getDay()+6)%7))};
-const boss=()=>BOSS[Math.floor(Date.parse(monday())/6048e5)%BOSS.length];
-function bossSync(){const w=monday();if(s.week!==w){s.week=w;s.dmg=0;s.won=false}}
-function bossIcon(){const b=boss(),cv=el('canvas');cv.width=cv.height=16;draw(cv.getContext('2d'),BSPR[b.s],0,3,b.pal);return cv}
-function hit(n){bossSync();if(s.won)return;s.dmg=Math.max(0,s.dmg+n);
- if(s.dmg>=BOSS_HP){s.won=true;s.kills++;s.rest=Math.min(MAXREST,s.rest+1);const name=boss().n;logAdd(name+' 퇴치','이번 주의 '+josa(name)+' 물리쳤다.');popup('crown',name+' 퇴치!','휴식권 1장(최대 '+MAXREST+'장)과 보상 상자를 받았어요.');lootBox()}}
-function bossBox(){bossSync();const b=boss(),left=Math.max(0,BOSS_HP-s.dmg),t=el('div'),bar=el('div','bar'),f=el('i');
- f.style.width=(s.won?0:left/BOSS_HP*100)+'%';f.style.background='#c8463c';bar.append(f);
- t.style.flex=1;t.append(el('b','',s.won?b.n+' 퇴치 완료':'주간 보스 · '+b.n),bar,el('div','sub',s.won?'다음 월요일에 새 보스가 나타나요':'HP '+left+'/'+BOSS_HP+' · 퀘스트 1개 = 1 데미지'));
- const i=bossIcon();if(s.won)i.style.opacity=.3;else i.className='alive';$('boss').replaceChildren(i,t)}
-
+// 해낸 날마다 불꽃 한 칸. 한 줄 7칸이 한 주
 /* 갈림길 선택 */
 const CHOICES={
 11:['66일을 시작하며, 내일의 나에게 뭐라고 할까?',[['"끝까지 해 볼게"','답이 왔다. "그 말, 기억하고 있었어요."'],['"솔직히 자신 없어"','답이 왔다. "저도 그랬어요. 그래서 여기까지 왔고요."']]],
@@ -82,15 +65,24 @@ const CHOICES={
 function askPick(){Object.entries(CHOICES).forEach(([n,[q,opts]])=>{if(s.season.length>=n&&!s.picks[n]&&!queue.some(m=>m.title==='선택의 순간 '+n))popup('bang','선택의 순간 '+n,q,opts.map(([label,result])=>[label,()=>{s.picks[n]=label+' → '+result;queue.unshift({key:'book',title:label,text:result});save();render()}]))})}
 
 /* 달력 · 자랑 카드 */
-// 해낸 날마다 불꽃 한 칸. 한 줄 7칸이 한 주
-function calendar(){
+function flameCells(from,size){
  const n=Math.min(66,s.count||0),days=Object.keys(s.hist).filter(d=>s.hist[d]>0).sort();
- $('cal').replaceChildren(...Array.from({length:66},(_,i)=>{
-  const no=i+1,lit=no<=n,v=lit?s.hist[days[days.length-n+i]]||1:0,week=Math.ceil(no/7)*7,
+ return Array.from({length:size},(_,i)=>{
+  const no=from+i,lit=no<=n,v=lit?s.hist[days[days.length-n+no-1]]||1:0,week=Math.ceil(no/7)*7,
    c=el('div','fc'+(lit?' lit'+(v>=3?'':' small')+(week<=n||n>=66?' week':'')+(no===n?' latest':''):no===n+1?' next':''));
   if(lit)c.append(icon('flame'));else c.textContent=no;
-  c.setAttribute('aria-label',no+'일차 '+(lit?'해냄':'아직'));return c}));
- $('record').textContent='완료한 날 '+(s.count||0)+'일 · 보스 퇴치 '+s.kills+' · 펫 '+s.pets.length+'/10'+' · 올클리어 '+s.clears+'번 (3·10·20번에 새 옷)'
+  c.setAttribute('aria-label',no+'일차 '+(lit?'해냄':'아직'));return c})
+}
+// 퀘스트 탭: 지금 채우는 일주일
+function weekFire(){
+ const r=roadState(),from=7*r.w+1,n=Math.min(66,s.count||0),left=from+r.size-1-n,cells=el('div','fweek');
+ cells.append(...flameCells(from,r.size));
+ $('weekfire').replaceChildren(el('b','',(r.w+1)+'주차 불꽃'),el('span','sub',left>0?' · '+left+'칸 남았어요':' · 완주!'),cells,
+  el('div','sub',s.last===s.day?'오늘의 불꽃이 켜졌어요':'퀘스트 1개면 다음 칸에 불이 켜져요'))
+}
+function calendar(){
+ $('cal').replaceChildren(...flameCells(1,66));
+ $('record').textContent='완료한 날 '+(s.count||0)+'일 · 펫 '+s.pets.length+'/10'+' · 올클리어 '+s.clears+'번 (3·10·20번에 새 옷)'
 }
 function shareCard(){
  rollDay();scene();const cv=el('canvas');cv.width=720;cv.height=Math.max(860,720+s.defs.length*36);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
