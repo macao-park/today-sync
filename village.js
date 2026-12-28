@@ -167,6 +167,6 @@ window.drawGuests=(m,f)=>{
   const tag=tags[i]||stage.appendChild(el('button','tagname'));tag.textContent=g.name+' ✕';tag.type='button';tag.setAttribute('aria-label',g.name+' 집에 보내기');
   // 이름표를 누르면 오늘은 집에 간다
   tag.onclick=()=>{s.bye=Object.assign({},s.bye,{[g.uid]:s.day});save();scene()};
-  tag.style.left=Math.max(11,Math.min(89,(x+8)/180*100))+'%';tag.style.top=(y-2)/128*100+'%'})};
+  tag.style.left=Math.max(11,Math.min(89,(x+8)/180*100))+'%';tag.style.top=(y-16)/114*100+'%'})};
 $('nav').addEventListener('click',e=>{if(e.target.closest('[data-p=town]')){visiting=null;townMsg='';townBox();refreshFriends()}});
 setInterval(()=>{if(!document.hidden&&me()&&!$('p-town').hidden)refreshFriends()},60000);
