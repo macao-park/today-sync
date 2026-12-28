@@ -63,6 +63,7 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 #gauge .cells i.new{animation:fill .9s ease-out}@keyframes fill{0%{transform:scaleY(2.2);filter:brightness(1.8)}100%{transform:none;filter:none}}
 #flash{position:fixed;inset:0;z-index:20;width:100%;height:100%;object-fit:cover;pointer-events:none;image-rendering:pixelated}
 .house{display:block;width:100%;border:3px solid var(--ink);margin:6px 0;image-rendering:pixelated}#town .chip.on{background:var(--ink);color:#fff}#town .chip:disabled{opacity:.4}#town .code{display:flex;gap:8px;align-items:center;margin:6px 0}#town .code b{font-size:20px;letter-spacing:2px}#town form{margin:6px 0}#town form input{flex:1;text-transform:uppercase}
+.room{position:relative;margin:6px 0}.room .house{margin:0}.say{position:absolute;bottom:36%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:12px;line-height:18px;white-space:nowrap}.say::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-7px;border:4px solid transparent;border-top-color:var(--ink);border-bottom:0;border-width:6px 4px 0}
 #daterow{width:100%;display:flex;gap:8px;align-items:center}#daterow input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:0;background:#fff;padding:6px;color:var(--ink);-webkit-appearance:none;min-height:36px}
 [hidden]{display:none!important}
 </style>
@@ -96,13 +97,13 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="town">마을</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=38"></script>
-<script src="more.js?v=38"></script>
-<script src="extra.js?v=38"></script>
-<script src="scene.js?v=38"></script>
-<script src="game.js?v=38"></script>
-<script src="cloud.js?v=38"></script>
-<script src="sync.js?v=38"></script>
-<script src="village.js?v=38"></script>
+<script src="season.js?v=39"></script>
+<script src="more.js?v=39"></script>
+<script src="extra.js?v=39"></script>
+<script src="scene.js?v=39"></script>
+<script src="game.js?v=39"></script>
+<script src="cloud.js?v=39"></script>
+<script src="sync.js?v=39"></script>
+<script src="village.js?v=39"></script>
 </body>
 </html>

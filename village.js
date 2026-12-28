@@ -43,11 +43,21 @@ const str=(v,n)=>[...String(v||'')].slice(0,n).join('');
 function cleanProfile(p){p=p||{};const num=v=>Number.isFinite(v)?Math.max(0,Math.min(9999,Math.floor(v))):0;
  const pets=Array.isArray(p.pets)?p.pets.filter(id=>PETS.some(x=>x.id===id)).slice(0,4):[];
  return{name:str(p.name,8)||'이름 없는 모험가',look:cleanLook(p.look),pets,lv:num(p.lv),house:p.house&&typeof p.house==='object'?p.house:{},done:num(p.done),total:num(p.total),day:str(p.day,10)}}
-function roomCanvas(p){
- const cv=el('canvas','house');cv.width=144;cv.height=96;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
- drawHouse(c,p.house);drawMe(c,52,64,false,p.look);
- p.pets.forEach((id,i)=>drawPet(c,id,[28,78,8,104][i],94-SPR[id].length,0));
- cv.setAttribute('role','img');cv.setAttribute('aria-label',p.name+'의 집');return cv}
+// 방 안: 캐릭터가 걸어 다니고 펫이 폴짝, 말풍선은 누르면 다음 말
+const GUEST_TALK=['우리 집에 놀러 왔어?','간식엔 손대지 마…','차 한 잔 할래?','방 좀 치울 걸 그랬나','오늘 퀘스트 했어?','펫 구경하고 가','또 놀러 와!'];
+let roomF=0,roomShift=0;
+function roomCanvas(p,mine){
+ const wrap=el('div','room'),cv=el('canvas','house'),say=el('button','say');cv.width=144;cv.height=96;say.type='button';
+ cv.setAttribute('role','img');cv.setAttribute('aria-label',p.name+'의 집');say.setAttribute('aria-label','캐릭터의 말');
+ wrap.draw=()=>{const c=cv.getContext('2d'),f=roomF,quiet=still(),dx=quiet?0:WALK[f%WALK.length]*2,x=52+dx;c.imageSmoothingEnabled=false;
+  drawHouse(c,p.house);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-1,82,18,3);
+  drawMe(c,x,64-(dx&&!quiet&&f%2?1:0),f%11===10,p.look);
+  p.pets.forEach((id,i)=>{const hop=quiet?0:((f+i*2)%6===0?3:(f+i)%2);drawPet(c,id,[24,80,4,106][i]+Math.round(dx/2),94-SPR[id].length-hop,f+i)});
+  say.textContent=mine?words():GUEST_TALK[(Math.floor(f/14)+roomShift)%GUEST_TALK.length];
+  say.style.left=Math.max(32,Math.min(68,(x+8)/144*100))+'%'};
+ cv.onclick=say.onclick=()=>{if(mine)talkShift++;else roomShift++;wrap.draw()};
+ wrap.append(cv,say);wrap.draw();return wrap}
+setInterval(()=>{if(document.hidden||$('p-town').hidden)return;roomF++;document.querySelectorAll('#town .room').forEach(r=>r.draw())},450);
 
 /* ---------- 내 정보 ---------- */
 const myProfile=()=>{const list=todays();return{name:s.name||'',look:look(),pets:team(),lv:level(),house:s.house||{},done:list.filter(q=>q.done).length,total:list.length,day:s.day}};
@@ -70,7 +80,7 @@ function townBox(){
 }
 function homeView(){
  const d=el('div'),house=el('div','box'),p=cleanProfile(myProfile());p.name=s.name||'나';
- house.append(el('b','',p.name+'의 집'),roomCanvas(p),btn(dressHouse?'꾸미기 닫기':'집 꾸미기',()=>{dressHouse=!dressHouse;townBox()}));
+ house.append(el('b','',p.name+'의 집'),roomCanvas(p,true),btn(dressHouse?'꾸미기 닫기':'집 꾸미기',()=>{dressHouse=!dressHouse;townBox()}));
  if(dressHouse)HOUSE.forEach(([key,title,items])=>{house.append(el('div','sub',title));
   items.forEach(([name,need],i)=>{const locked=(s.count||0)<need,on=pick(s.house,key)===i,b=btn(locked?'*** ('+need+'일 해내면)':name,()=>{s.house=Object.assign({},s.house,{[key]:i});change()},'chip'+(on?' on':''));b.disabled=locked;b.setAttribute('aria-pressed',on);house.append(b)})});
  d.append(house);
