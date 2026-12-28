@@ -11,6 +11,7 @@ const say=t=>q('cloudmsg').textContent=t;
 const mark=e=>{if(!e.target.closest||!e.target.closest('#cloud,#cloudbtn,#reload,#nav,#open,#statbtn'))act=Date.now()};
 ['click','submit','change'].forEach(t=>addEventListener(t,mark,true));
 ['prompt','confirm'].forEach(k=>{const f=window[k].bind(window);window[k]=(...a)=>{const r=f(...a);act=Date.now();return r}});
+window.touch=()=>{act=Date.now()};
 window.onSave=()=>{if(Date.now()-act>2000)return;meta.dirty=true;meta.seq++;keep();clearTimeout(timer);timer=setTimeout(sync,1500)};
 const pristine=()=>!total()&&!s.count&&!s.name&&s.quests.length<=4;
 const brief=x=>{const n=Object.values(x.stats).reduce((a,b)=>a+b,0);return 'Lv.'+(1+Math.floor(n/40))+' · 경험치 '+n+' · 퀘스트 '+x.quests.length+'개'};
@@ -19,7 +20,7 @@ function apply(r){const x=JSON.parse(r.data);if(!x||!x.stats||!Array.isArray(x.q
  location.replace(location.pathname+'?t='+Date.now())}
 async function push(expected){const seq=meta.seq,uid=user.uid,rev=await C_.put(uid,JSON.stringify(s),expected);
  meta={uid,rev,dirty:meta.seq!==seq,seq:meta.seq};keep()}
-const done=()=>say('동기화 완료 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}));
+const done=()=>{dispatchEvent(new Event('synced'));say('동기화 완료 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))};
 function fail(e){const c=(e&&e.code)||'';
  if(c==='conflict'){again=true;return}
  say(c.includes('permission-denied')?'저장소 보안 규칙을 확인해 주세요.':c.includes('not-found')?'저장소(Firestore)가 아직 없어요.':'지금은 연결이 안 돼요. 기록은 이 기기에 남아 있어요.')}
@@ -55,7 +56,7 @@ q('forgot').onclick=async()=>{const e=q('email').value.trim();if(!e){say('이메
  try{await C_.reset(e);say('재설정 메일을 보냈어요. 스팸함도 확인해 주세요.')}catch(x){say(why(x.code))}};
 q('syncnow').onclick=sync;
 q('logout').onclick=async()=>{await C_.signOut()};
-C_.onUser(u=>{user=u;asking=false;joining(false);q('login').hidden=!!u;q('logged').hidden=!u;q('who').textContent=u?u.email:'';
+C_.onUser(u=>{user=u;window.cloudUser=u;dispatchEvent(new Event('cloud-user'));asking=false;joining(false);q('login').hidden=!!u;q('logged').hidden=!u;q('who').textContent=u?u.email:'';
  q('cloudbtn').textContent=u?'폰·PC 연동 중':'폰·PC 연동';
  if(u)sync();else say('')});
 document.addEventListener('visibilitychange',()=>sync());
