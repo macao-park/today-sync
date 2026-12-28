@@ -152,6 +152,6 @@ window.drawGuests=(m,f)=>{
  friends().map(x=>guests[x.uid]).filter(Boolean).slice(0,2).forEach((g,i)=>{
   const x=[8,154][i]+(still()?0:[0,1,2,3,3,2,1,0][(f+i*3)%8]),y=80;
   m.fillStyle='rgba(0,0,0,.22)';m.fillRect(x-1,y+18,18,3);drawMe(m,x,y,(f+i*4)%13===12,g.look);
-  m.font='9px G,monospace';m.textAlign='center';const w=Math.ceil(m.measureText(g.name).width)+4,cx=Math.max(w/2+1,Math.min(179-w/2,x+8));m.fillStyle='#20243a';m.fillRect(Math.round(cx-w/2),y-14,w,11);m.fillStyle='#fff';m.fillText(g.name,Math.round(cx),y-5);m.textAlign='start'})};
+  m.font='12px G,monospace';m.textAlign='center';const w=Math.ceil(m.measureText(g.name).width)+4,cx=Math.max(w/2+1,Math.min(179-w/2,x+8));m.fillStyle='#20243a';m.fillRect(Math.round(cx-w/2),y-18,w,15);m.fillStyle='#fff';m.fillText(g.name,Math.round(cx),y-6);m.textAlign='start'})};
 $('nav').addEventListener('click',e=>{if(e.target.closest('[data-p=town]')){visiting=null;townMsg='';townBox();refreshFriends()}});
 setInterval(()=>{if(!document.hidden&&me()&&!$('p-town').hidden)refreshFriends()},60000);
