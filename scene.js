@@ -53,6 +53,26 @@ const team=()=>(s.team||s.pets.slice(0,3)).filter(id=>s.pets.includes(id)).slice
 const BGS=[['sea','광안리 바닷가',1],['park','벚꽃 공원',8],['roof','도시 옥상',22],['space','별빛 관측소',45]];
 const bgKey=()=>{const open=BGS.filter(b=>dayNo()>=b[2]);return (open.find(b=>b[0]===s.bg)||open[open.length-1])[0]};
 const isNight=()=>{const h=new Date().getHours();return h<6||h>=18};
+// 겨울(12~2월) 광안리: 다리 조명, 눈 덮인 지붕, 트리, 눈사람
+const isWinter=()=>[11,0,1].includes(new Date().getMonth());
+function winter(R,night){
+ const t=still()?0:frameNo,C=['#ff4d5e','#ffd23f','#4fe08a','#fff'];
+ for(let x=38,i=0;x<=140;x+=7,i++){const y=Math.round(20+19*Math.sin((x-35)/108*Math.PI));R(x,y+1,2,2,C[(i+t)%4])}
+ // 지붕과 땅에 쌓인 눈
+ R(3,68,40,4,'#fff');[5,12,20,28,36].forEach((x,i)=>R(x,72,4,2+i%2,'#fff'));
+ [[2,104,40],[46,75,8],[128,100,18],[150,103,26],[60,121,10],[108,76,12]].forEach(([x,y,w])=>{R(x,y,w,2,'#fff');R(x+2,y-1,w-4,1,'#fff')});
+ // 트리: 눈, 장식, 꼭대기 별
+ R(153,82,19,2,'#fff');R(157,77,11,2,'#fff');[[156,86],[167,88],[160,91],[165,80],[170,93]].forEach(([x,y],i)=>R(x,y,2,2,C[(i+t)%3]));
+ R(161,73,3,3,'#ffd23f');R(162,72,1,5,'#ffd23f');R(160,74,5,1,'#ffd23f');
+ // 눈사람
+ const o='#20243a',S=(x,y,w,h,f)=>R(x+7,y+4,w,h,f);S(128,95,18,3,'rgba(0,0,0,.18)');
+ S(131,85,12,11,o);S(132,86,10,9,'#fff');S(133,77,8,9,o);S(134,78,6,7,'#fff');
+ S(132,75,10,2,o);S(134,70,6,5,o);S(134,73,6,1,'#e8573f');
+ S(135,80,1,1,o);S(138,80,1,1,o);S(137,82,4,1,'#ff9f2e');
+ S(133,85,8,2,'#e8573f');S(139,87,2,4,'#e8573f');S(136,90,1,1,o);S(136,93,1,1,o);
+ S(127,86,4,1,'#7a4a32');S(127,84,1,2,'#7a4a32');S(143,86,4,1,'#7a4a32');S(146,84,1,2,'#7a4a32')
+}
+function snowfall(R){const t=still()?0:frameNo;for(let i=0;i<34;i++){const x=(i*53+((t+i)%4<2?0:1))%180,y=(i*31+t*(2+i%3))%128,w=i%5?1:2;R(x,y,w,w,'#fff')}}
 function background(m,R,night){
  const bg=bgKey(),sky=(a,b)=>R(0,0,180,72,night?b:a);
  const clouds=()=>[[14,12,30],[116,22,38],[70,8,22]].forEach(([x,y,w])=>{R(x,y,w,6,'#fff');R(x+6,y-3,w-14,3,'#fff')});
@@ -66,7 +86,8 @@ function background(m,R,night){
   R(0,68,180,4,night?'#8f8560':'#f2dfa0');R(0,72,180,56,night?'#2f5c46':'#78c850');
   R(56,72,68,56,night?'#8a785a':'#e6c98a');
   R(6,80,34,24,night?'#8d86a0':'#fff4dc');R(3,70,40,12,night?'#8a3a40':'#d9534f');R(19,90,9,14,'#7a4a32');[9,30].forEach(x=>R(x,86,7,7,night?'#ffe27a':'#6fb7e8'));
-  R(160,94,5,8,'#7a4a32');R(153,82,19,14,night?'#1d4a2c':'#2f7d3f');R(157,77,11,6,night?'#1d4a2c':'#2f7d3f')
+  R(160,94,5,8,'#7a4a32');R(153,82,19,14,night?'#1d4a2c':'#2f7d3f');R(157,77,11,6,night?'#1d4a2c':'#2f7d3f');
+  if(isWinter())winter(R,night)
  }else if(bg==='park'){
   sky('#bfe6f8','#24245a');night?stars():clouds();R(0,56,180,16,night?'#3a4a6a':'#a9d6a0');R(0,72,180,56,night?'#2f5c46':'#8fd068');R(56,72,68,56,night?'#8a785a':'#ecd7a4');
   [[8,58],[38,50],[136,52],[162,60]].forEach(([x,y])=>{R(x+7,y+18,5,28,'#7a4a32');const p=night?'#a86a98':'#f7b6cd',q=night?'#c488b0':'#ffd4e2';R(x,y+4,20,18,p);R(x+3,y,14,6,p);R(x+4,y+4,6,5,q);R(x+12,y+12,5,4,q)});
@@ -101,6 +122,7 @@ function scene(){
  if(L>=20){R(x+3,y-5,10,1,'#ffd27a');R(x+1,y-4,2,2,'#ffd27a');R(x+13,y-4,2,2,'#ffd27a');R(x+3,y-2,10,1,'#ffd27a')}
  const slots=[-26,22,-48,44];
  team().forEach((id,i)=>{const px=82+dx+slots[i],hop=still()?0:((f+i*2)%6===0?3:(f+i)%2);R(px+2,118,petW(id)-4,2,'rgba(0,0,0,.2)');drawPet(m,id,px,119-SPR[id].length-hop,f+i)});
+  if(isWinter()&&bgKey()==='sea')snowfall(R);
  {// 해낸 날 / 66: 전체에서 얼마나 왔는지
   const n=Math.min(66,s.count||0),chip=$('daychip'),bar=el('i'),fill=el('em');fill.style.width=n/66*100+'%';bar.append(fill);
   chip.replaceChildren('DAY '+n+'/66'+(n>=66?' 완주':''),bar);chip.setAttribute('aria-label','66일 중 '+n+'일 해냄')}
@@ -165,7 +187,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v46';
+const VERSION='v47';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
 function about(){
