@@ -189,3 +189,11 @@ if(document.fonts)document.fonts.ready.then(scene);
 if(!s.seen.length){s.seen=['intro'];popup(null,'DAY 1','낡은 단말기가 도착했다. 퀘스트를 완료해 스탯을 올려 보자.',null,'> BOOT ...\n> SIGNAL FOUND_\n> 발신자: 내일의 나');save()}
 askPick();
 askSex();
+// 새 버전이 올라오면 앱을 열 때 자동으로 새로고침 (버전마다 한 번만)
+async function checkUpdate(){
+ if(document.hidden||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
+ try{const v=(await (await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
+  if(!/^v\d+$/.test(v)||v===VERSION||sessionStorage.getItem('upd')===v)return;
+  sessionStorage.setItem('upd',v);save();location.replace(location.pathname+'?t='+Date.now())}catch(e){}
+}
+document.addEventListener('visibilitychange',checkUpdate);checkUpdate();
