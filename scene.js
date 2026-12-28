@@ -101,7 +101,9 @@ function scene(){
  if(L>=20){R(x+3,y-5,10,1,'#ffd27a');R(x+1,y-4,2,2,'#ffd27a');R(x+13,y-4,2,2,'#ffd27a');R(x+3,y-2,10,1,'#ffd27a')}
  const slots=[-26,22,-48,44];
  team().forEach((id,i)=>{const px=82+dx+slots[i],hop=still()?0:((f+i*2)%6===0?3:(f+i)%2);R(px+2,118,petW(id)-4,2,'rgba(0,0,0,.2)');drawPet(m,id,px,119-SPR[id].length-hop,f+i)});
- $('daychip').textContent='DAY '+dayNo();
+ {// 해낸 날 / 66: 전체에서 얼마나 왔는지
+  const n=Math.min(66,s.count||0),chip=$('daychip'),bar=el('i'),fill=el('em');fill.style.width=n/66*100+'%';bar.append(fill);
+  chip.replaceChildren('DAY '+n+'/66'+(n>=66?' 완주':''),bar);chip.setAttribute('aria-label','66일 중 '+n+'일 해냄')}
  $('bubble').textContent=words();$('bubble').style.left=Math.max(30,Math.min(70,(x+8)/180*100))+'%'
 }
 setInterval(()=>{if(document.hidden||$('p-today').hidden)return;frameNo++;scene()},450);
@@ -163,7 +165,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v45';
+const VERSION='v46';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
 function about(){
