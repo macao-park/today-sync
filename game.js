@@ -62,7 +62,7 @@ const ROUTE={b:['레인저'],m:['아크 해커'],c:['기계공학사'],h:['소�
 const josa=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?'을':'를');
 const KEY='sync-game-v1';
 const today=()=>new Date().toLocaleDateString('sv-SE');
-const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'10분 걷기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'세수하고 보습하기',k:'c',rep:true},{id:4,n:'설거지 바로 하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[],v:2,name:'',defs:Object.entries(S).map(([id,n])=>({id,n,t:id})),made:{},clears:0,look:null,team:null,bg:null,yest:null,season:[],epDay:'',rest:3,ember:null,fed:{},food:0,week:'',dmg:0,won:false,kills:0,hist:{},picks:{}});
+const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'10분 걷기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'세수하고 보습하기',k:'c',rep:true},{id:4,n:'설거지 바로 하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[],v:2,name:'',defs:Object.entries(S).map(([id,n])=>({id,n,t:id})),made:{},clears:0,lv:null,look:null,team:null,bg:null,yest:null,season:[],epDay:'',rest:3,ember:null,fed:{},food:0,week:'',dmg:0,won:false,kills:0,hist:{},picks:{}});
 let s=fresh(),queue=[];
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.stats)s=Object.assign(fresh(),migrate(x),{start:x.start||x.day})}catch(e){}
 const $=id=>document.getElementById(id);
@@ -96,6 +96,7 @@ function episode(k){const i=s.season.length;if(i>=DAYS.length||s.epDay===s.day)r
  s.season.push({day:dayNo(),k:key,title:d[0],text});
  popup('book',(i+1)+'/66 · '+d[0],text);askPick()}
 function unlock(){
+ levelGift();
  PETS.forEach(p=>{const ok=p.k?score(p.k)>=(p.need||30):p.all?minScore()>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
  Object.keys(NPC).forEach(k=>{if(score(k)>=20&&!s.npc.includes(k)){s.npc.push(k);logAdd(josa(NPC[k][0])+' 만났다',NPC[k][1]);popup('npc_'+k,NPC[k][0]+' 등장!',NPC[k][1])}});
  TREAS.forEach(t=>{if(t.ok(s)&&!s.treas.includes(t.id)){s.treas.push(t.id);popup(t.id,'보물 발견!',josa(t.n)+' 손에 넣었다.')}});
@@ -103,7 +104,7 @@ function unlock(){
 }
 function lootBox(){popup('chest','랜덤 상자 도착!','무엇이 들어 있을까?',[['열어본다',()=>{const i=Math.floor(Math.random()*ITEMS.length);s.items[i]=(s.items[i]||0)+1;queue.unshift({key:'i'+i,title:s.items[i]>1?'또 나왔다!':'새 수집품!',text:ITEMS[i]});save();render()}]],'    ______\n   /_____/|\n  |  ??  | |\n  |______|/\n> 상자를 감지했다')}
 function randomEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];popup('bang','돌발 상황!',ev.t,ev.c.map(([label,result])=>[label,()=>{queue.unshift({key:'bang',title:label,text:result});if(!s.log.some(e=>e.text.endsWith(result)))logAdd('돌발: '+label,ev.t+' → '+result);save();render()}]))}
-function rollDay(){const d=today();if(s.day===d)return false;s.yest={date:s.day,list:s.quests.filter(due).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:q.done}))};s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','DAY '+dayNo(),'새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
+function rollDay(){const d=today();if(s.day===d)return false;s.yest={date:s.day,list:s.quests.filter(due).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:q.done,was:q.done}))};s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','DAY '+dayNo(),'새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
 function toggle(q){
  if(rollDay()){save();render();return}
  q.done=!q.done;s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?xp(q):-xp(q)));
@@ -172,6 +173,9 @@ $('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(!n)re
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));['today','pet','bag','story','rec'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);scrollTo(0,0)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay();save();render()}});
 $('share').onclick=shareCard;
+s.lv=s.lv||level();
+$('chal').onclick=helpFlame;$('boss').onclick=helpBoss;
+$('about').prepend(maker());$('about').onclick=about;
 $('dress').onclick=()=>{dressing=!dressing;wardrobe();if(dressing)$('wardrobe').scrollIntoView({block:'nearest'})};
 $('bubble').onclick=$('map').onclick=()=>{talkShift++;scene()};
 $('statbtn').onclick=()=>{draft=draft?null:s.defs.map(d=>({...d}));picking=-1;statPanel()};

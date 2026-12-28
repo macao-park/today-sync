@@ -1,8 +1,8 @@
 // 마을 화면: 배경·낮밤·말풍선·움직임·꾸미기·펫 동행/진화·어제 체크
 
 /* ---------- 캐릭터 꾸미기 ---------- */
-const STYLES=[['bob','단발'],['long','긴 머리'],['pony','포니테일'],['bun','똥머리'],['short','숏컷']];
-const HAIRS=[['갈색','#7a4a32','#b9774c'],['검정','#2b2b38','#4a4a62'],['금발','#d9a441','#f6d77a'],['빨강','#a83f35','#d9705a'],['분홍','#d9799f','#f4aac6'],['민트','#3f9c93','#82d4c8']];
+const STYLES=[['bob','단발',1],['short','숏컷',1],['long','긴 머리',3],['pony','포니테일',5],['bun','똥머리',8],['twin','양갈래',12]];
+const HAIRS=[['갈색','#7a4a32','#b9774c',1],['검정','#2b2b38','#4a4a62',1],['금발','#d9a441','#f6d77a',3],['빨강','#a83f35','#d9705a',5],['분홍','#d9799f','#f4aac6',8],['민트','#3f9c93','#82d4c8',12],['은색','#a9adc4','#e4e6f4',15],['라벤더','#8f74c8','#c4aef0',20]];
 const CLOTHS=[['auto','기본',null,0],['red','빨강',{j:'#d9534f',b:'#333a52'},0],['green','초록',{j:'#4e9a5a',b:'#4a4438'},0],['sky','하늘',{j:'#5fb4de',b:'#3d5a8a'},0],['pink','분홍',{j:'#f08fb0',b:'#6a5a78'},0],['yellow','노랑',{j:'#f2c230',b:'#4b6fb0'},0],['purple','보라',{j:'#9b6fd0',b:'#3b3b4a'},10],['gold','황금',{j:'#ffd23f',b:'#8a5a3a'},20]];
 const ACCS=[['none','없음'],['glasses','안경'],['ribbon','리본'],['cap','모자'],['headset','헤드셋']];
 const look=()=>Object.assign({style:'bob',hair:0,cloth:'auto',acc:'none'},s.look);
@@ -17,6 +17,7 @@ function drawMe(c,x,y,blink,lk){
  lk=lk||look();const hc=HAIRS[lk.hair]||HAIRS[0],cl=CLOTHS.find(v=>v[0]===lk.cloth),o=outfit();
  const pal=Object.assign({h:hc[1],H:hc[2]},lk.cloth==='auto'?(o&&o[2]):cl&&cl[2]);
  if(lk.style==='pony')draw(c,["kk...","khk..","khhk.",".khhk",".khhk",".khhk","..khk","..kk."],x+14,y+4,pal);
+ if(lk.style==='twin'){const t=[".kk","khk","khk","khk","khk",".kk"];draw(c,t,x-2,y+7,pal);draw(c,t.map(r=>[...r].reverse().join('')),x+15,y+7,pal)}
  if(lk.style==='bun')[x,x+11].forEach(bx=>draw(c,[".kkk.","khHhk","khhhk",".kkk."],bx,y-2,pal));
  draw(c,meRows(lk.style,blink),x,y,pal);
  if(lk.acc==='glasses')draw(c,["kkkk..kkkk","k..kkkk..k","k..k..k..k","kkkk..kkkk"],x+3,y+6);
@@ -117,12 +118,12 @@ function wardrobe(){
  const cv=el('canvas');cv.width=24;cv.height=26;drawMe(cv.getContext('2d'),4,4);cv.className='me';
  const mine=team();
  box.replaceChildren(el('b','','꾸미기'),cv,
-  row('머리 모양',STYLES.map(([k,n])=>chip(n,lk.style===k,()=>set('style',k)))),
-  row('머리색',HAIRS.map((h,i)=>{const b=chip('',lk.hair===i,()=>set('hair',i));b.style.background=h[1];b.classList.add('swatch');b.setAttribute('aria-label',h[0]);return b})),
+  row('머리 모양 · 레벨이 오르면 늘어나요',STYLES.map(([k,n,need])=>{const off=level()<need&&lk.style!==k;return chip(off?'*** (Lv.'+need+')':n,lk.style===k,()=>set('style',k),off)})),
+  row('머리색',HAIRS.map((h,i)=>{const off=level()<h[3]&&lk.hair!==i,b=chip(off?'Lv.'+h[3]:'',lk.hair===i,()=>set('hair',i),off);b.style.background=off?'#d8d8d0':h[1];b.classList.add('swatch');b.setAttribute('aria-label',off?'잠김':h[0]);return b})),
   row('옷',CLOTHS.map(([k,n,,need])=>chip((s.clears||0)<need?n+' (올클 '+need+')':n,lk.cloth===k,()=>set('cloth',k),(s.clears||0)<need))),
   row('액세서리',ACCS.map(([k,n])=>chip(n,lk.acc===k,()=>set('acc',k)))),
   row('함께 걷는 펫 (최대 4)',s.pets.length?PETS.filter(p=>s.pets.includes(p.id)).map(p=>chip(petName(p),mine.includes(p.id),()=>{if(mine.includes(p.id))s.team=mine.filter(i=>i!==p.id);else if(mine.length<4)s.team=[...mine,p.id];else{popup('bang','자리가 꽉 찼어요','펫은 4마리까지 함께 걸어요. 한 마리를 먼저 빼 주세요.');return}save();render()})):[el('div','sub','아직 펫이 없어요. 스탯 30이 되면 첫 펫을 만나요.')]),
-  row('배경',BGS.map(([k,n,day])=>chip(dayNo()<day?n+' (DAY '+day+')':n,bgKey()===k,()=>{s.bg=k;save();render()},dayNo()<day))))
+  row('배경',BGS.map(([k,n,day])=>chip(dayNo()<day?'*** (DAY '+day+')':n,bgKey()===k,()=>{s.bg=k;save();render()},dayNo()<day))))
 }
 
 /* ---------- 어제 못 체크한 퀘스트 ---------- */
@@ -134,7 +135,7 @@ function yList(){
  return s.yest
 }
 function lateToggle(q){
- const y=yday(),n=q.d>=20?2:1,k=s.stats[q.k]===undefined?s.defs[0].id:q.k;q.done=!q.done;
+ if(q.was)return;const y=yday(),n=q.d>=20?2:1,k=s.stats[q.k]===undefined?s.defs[0].id:q.k;q.done=!q.done;
  s.stats[k]=Math.max(0,s.stats[k]+(q.done?q.d:-q.d));s.food+=q.done?n:-n;
  const before=s.hist[y];s.hist[y]=Math.max(0,(before>0?before:0)+(q.done?1:-1));
  if(monday()<=y)hit(q.done?1:-1);
@@ -153,8 +154,24 @@ function lateBox(){
  const box=$('late'),data=yList();box.hidden=!data||!data.list.length;if(box.hidden)return;
  const open=box.querySelector('details')&&box.querySelector('details').open,d=el('details');d.open=!!open;
  const left=data.list.filter(q=>!q.done).length;
- d.append(el('summary','','어제 못 체크한 퀘스트 '+left+'개'));
- if(data.guess&&s.hist[data.date]>0)d.append(el('div','sub','어제 이미 체크한 것은 빼고 눌러 주세요.'));
- data.list.forEach(q=>{const b=el('button','pick q'+(q.done?' done':''));b.setAttribute('aria-pressed',!!q.done);b.append(el('span','cur',q.done?'★':'▶'),el('span','t',q.n),tag('span','sub',s.stats[q.k]===undefined?s.defs[0].id:q.k,'+'+q.d));b.onclick=()=>lateToggle(q);d.append(b)});
+ d.append(el('summary','','어제 퀘스트 · 못 체크 '+left+'개'));
+ if(data.guess&&s.hist[data.date]>0)d.append(el('div','sub','오늘만: 어제 '+s.hist[data.date]+'개를 체크했지만 어떤 것인지는 저장돼 있지 않아요. 이미 한 건 누르지 마세요.'));
+ data.list.forEach(q=>{const b=el('button','pick q'+(q.done?' done':''));b.setAttribute('aria-pressed',!!q.done);b.disabled=!!q.was;b.append(el('span','cur',q.done?'★':'▶'),el('span','t',q.n),tag('span','sub',s.stats[q.k]===undefined?s.defs[0].id:q.k,q.was?'어제 완료':'+'+q.d));b.onclick=()=>lateToggle(q);d.append(b)});
  box.replaceChildren(d)
 }
+
+/* 레벨업 때 새 꾸미기 알림 */
+function levelGift(){
+ const L=level();if(s.lv&&L>s.lv){const got=[...STYLES.filter(v=>v[2]>s.lv&&v[2]<=L).map(v=>v[1]),...HAIRS.filter(v=>v[3]>s.lv&&v[3]<=L).map(v=>v[0]+' 머리색')];if(got.length)popup('crown','꾸미기 새 항목!','Lv.'+L+' 달성: '+got.join(', '))}
+ s.lv=Math.max(L,s.lv||1)
+}
+
+/* ---------- 설명 · 만든이 ---------- */
+const VERSION='v20';
+function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
+function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
+function about(){
+ popup(null,'안녕, 만든이예요','거창한 목표보다 오늘의 작은 일 하나가 하루를 바꾼다고 믿어요.\n\n물 한 잔, 설거지 한 번, 짧은 산책. 그런 소소한 행복을 차곡차곡 모으면 어느새 펫도 자라고 나도 자라 있을 거예요.\n\n하루쯤 쉬어도 괜찮아요. 불씨는 남아 있으니까요.\n오늘도 당신의 모험을 응원해요.\n\n'+VERSION);
+ $('dlg').prepend(maker())
+}
+function maker(){const cv=el('canvas');cv.width=44;cv.height=28;const c=cv.getContext('2d');drawMe(c,6,5,false,{style:'bun',hair:0,cloth:'yellow',acc:'glasses'});draw(c,SPR.gecko,25,15);draw(c,[".r.r.","rrrrr",".rrr.","..r.."],28,5);return cv}
