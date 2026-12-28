@@ -74,7 +74,7 @@ const level=()=>1+Math.floor(total()/40);
 const rank=L=>L>=20?'S':L>=15?'A':L>=10?'B':L>=5?'C':L>=3?'D':'E';
 const top1=()=>Object.keys(S).sort((a,b)=>typeSum(b)-typeSum(a))[0];
 const dayNo=()=>Math.max(1,Math.round((Date.parse(today())-Date.parse(s.start))/864e5)+1);
-function save(){s.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function save(){if(window.frozen)return;s.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}if(window.onSave)onSave()}
 function draw(c,rows,x,y,pal,flat){rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){c.fillStyle=flat||(pal&&pal[ch])||C[ch];c.fillRect(x+i,y+j,1,1)}}))}
 function icon(key,locked){if(key==='sexpick')return sexIcon();const cv=el('canvas');let rows,pal;if(key==='flame'){rows=FLAME;pal={r:'#e8573f',y:'#f2a541',d:'#ffe27a'}}else if(key.startsWith('npc_')){rows=ME;pal=NPCPAL[key.slice(4)]}else rows=SPR[key];
  const w=Math.max(...rows.map(r=>r.length)),size=key.startsWith('npc_')?20:Math.max(w,rows.length);cv.width=cv.height=size;
