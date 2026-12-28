@@ -56,14 +56,6 @@ function feed(p){
 }
 
 // 해낸 날마다 불꽃 한 칸. 한 줄 7칸이 한 주
-/* 갈림길 선택 */
-const CHOICES={
-11:['66일을 시작하며, 내일의 나에게 뭐라고 할까?',[['"끝까지 해 볼게"','답이 왔다. "그 말, 기억하고 있었어요."'],['"솔직히 자신 없어"','답이 왔다. "저도 그랬어요. 그래서 여기까지 왔고요."']]],
-22:['갈림길 앞이다. 동료들에게 뭐라고 할까?',[['"내가 앞장설게"','하린이 씩 웃었다. "좋아, 뒤는 내가 볼게."'],['"같이 정해 줘"','미자 할머니가 혀를 찼다. "진작 그럴 것이지."']]],
-33:['일곱 번째 자리가 비어 있다. 어떻게 할까?',[['이름을 비워 둔다','도윤이 고개를 끄덕였다. "올 사람은 올 거야."'],['내 이름을 한 번 더 쓴다','세오가 말했다. "내일의 당신 자리였군요."']]],
-55:['결전 전날 밤. 무엇을 할까?',[['다 같이 저녁을 먹는다','어묵 국물이 식을 때까지 아무도 일어나지 않았다.'],['혼자 시계탑을 올려다본다','잠시 뒤, 하나둘 옆에 와서 같이 올려다봤다.']]]};
-function askPick(){Object.entries(CHOICES).forEach(([n,[q,opts]])=>{if(s.season.length>=n&&!s.picks[n]&&!queue.some(m=>m.title==='선택의 순간 '+n))popup('bang','선택의 순간 '+n,q,opts.map(([label,result])=>[label,()=>{s.picks[n]=label+' → '+result;queue.unshift({key:'book',title:label,text:result});save();render()}]))})}
-
 /* 달력 · 자랑 카드 */
 function flameCells(from,size){
  const n=Math.min(66,s.count||0),days=Object.keys(s.hist).filter(d=>s.hist[d]>0).sort();
@@ -200,7 +192,7 @@ function statPanel(){
  no.onclick=()=>{draft=null;statPanel()};ok.onclick=saveStats;
  const ex=el('div');ex.append(el('div','sub','예시 · 누르면 추가돼요'),...STAT_EX.filter(([n])=>!draft.some(d=>d.n.trim()===n)).map(([n,t])=>{const b=el('button','chip','+ '+n+' ('+S[t]+')');b.onclick=()=>{if(draft.length>=8)return;draft.push({id:'x'+Date.now(),n,t});statPanel()};return b}));ex.hidden=draft.length>=8;
  const foot=el('div');foot.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';foot.append(add,no,ok);
- box.replaceChildren(el('b','','스탯 설정 (2~8개)'),el('div','sub','계열에 따라 펫과 스토리가 정해져요. 삭제한 스탯의 점수와 퀘스트는 같은 계열(없으면 첫 번째)로 옮겨져요.'),el('div','sub','힘: 운동 · 지능: 공부·자기계발 · 관리: 피부·건강 · 생활: 집안일'),...rows,ex,foot)
+ box.replaceChildren(el('b','','스탯 설정 (2~8개)'),el('div','sub','계열에 따라 펫이 정해져요. 삭제한 스탯의 점수와 퀘스트는 같은 계열(없으면 첫 번째)로 옮겨져요.'),el('div','sub','힘: 운동 · 지능: 공부·자기계발 · 관리: 피부·건강 · 생활: 집안일'),...rows,ex,foot)
 }
 function saveStats(){
  if(draft.some(d=>!d.n.trim())){popup('bang','이름이 비었어요','스탯 이름을 모두 적어 주세요.');return}

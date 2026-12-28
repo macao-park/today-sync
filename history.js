@@ -31,3 +31,9 @@ function habitBox(){
  }
  $('habits').replaceChildren(head,el('div','sub','이번 주 · '+md(week[0])+' ~ '+md(week[6])),...(list.length?list:[el('div','sub','✎ 편집에서 보고 싶은 퀘스트를 골라 주세요.')]),el('div','sub',md(s.qfrom)+'부터 기록'))
 }
+// 퀘스트가 몇 번째 이어지는지. 요일 반복은 정한 요일만 센다
+function questStreak(q){
+ if(!q.rep)return 0;const done=new Set(((s.qlog||{})[q.id]||{}).d);let d=done.has(s.day)?s.day:isoAdd(s.day,-1),n=0;
+ for(let i=0;i<120;i++,d=isoAdd(d,-1)){if(q.days&&!q.days.includes(new Date(d+'T12:00:00Z').getUTCDay()))continue;if(!done.has(d))break;n++}
+ return n
+}

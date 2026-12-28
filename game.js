@@ -53,14 +53,6 @@ const TREAS=[
 const TREAS_INFO={g_b:'신으면 발걸음이 반 뼘 가벼워지는 부츠. 운동 가기 싫은 날에 특히 탐나요.',g_m:'암호처럼 보이던 글자가 술술 읽히는 안경. 도수는 없어요.',g_c:'풀린 나사도, 풀린 마음도 살짝 조여 주는 렌치.',g_h:'말하지 않은 "괜찮아?"까지 잡아내는 수신기.',map:'지도에 X 표시가 있는데, 자세히 보면 우리 집 책상이에요.',crown:'66일을 해낸 사람만 쓰는 왕관. 오늘의 나를 다시 시작하게 한 증거예요.',egg:'30일 동안 따뜻하게 품은 알. 안에서 가끔 하품 소리가 나요.'};
 const ITEM_INFO=['먹으면 새우가 1cm 떠올라요. 새우는 아직 모른 척하는 중.','2041년에서 온 양말. 나머지 한 짝은 아직 세탁기 안에 있대요.','게코 머리에 딱 맞는 모자. 쓰면 근엄해 보여요. 3초 정도.','휘어서 국은 못 떠요. 그래도 전설이에요.','유통기한이 아직 14년 남았어요. 먹을지는 선택.','거북이가 켜면 아주 천천히 파티가 시작돼요.','잔량은 늘 100%로 표시돼요. 속마음은 12%.','속에 팥 대신 톱니가 들었어요. 말을 걸면 눈만 깜빡여요.','딱 한 번 하늘을 나는 버스표. 아까워서 못 쓰는 중.','낮에는 그냥 화분. 밤 10시가 되면 "수고했어" 해요.'];
 const ITEMS=['반중력 새우 간식','한 짝뿐인 미래 양말','게코용 초소형 모자','살짝 휜 전설의 숟가락','2041년산 삼각김밥','거북이용 미러볼','절대 안 닳는 척하는 배터리','말 없는 로봇 붕어빵','공중버스 1회 탑승권','밤에만 인사하는 화분'];
-const EVENTS=[
-{t:'전동의자를 탄 미자 할머니가 지나간다. "버스정류장까지 가나? 뒤에 잡아라!"',c:[['냉큼 매달린다','의자가 부스터를 켰다. 정류장을 세 개 지나쳤지만 할머니는 아주 즐거워 보인다.'],['옆에서 같이 뛴다','할머니가 속도를 올렸다. 졌다. 완벽하게 졌다.']]},
-{t:'어묵 노점의 로봇이 국물 맛을 봐 달라고 한다. 자기는 혀가 없다고.',c:[['진지하게 평가한다','"0.3% 더 시원하게"라고 했더니 로봇 눈에 김이 서렸다.'],['무조건 맛있다고 한다','"거짓말 탐지기는 있습니다." 그래도 한 꼬치 줬다.']]},
-{t:'비둘기 한 마리가 와이파이 안테나를 달고 따라온다.',c:[['비밀번호를 묻는다','비둘기가 "구구구구" 여덟 자리를 알려줬다.'],['모른 척한다','비둘기도 모른 척했다. 그런데 같은 버스를 탔다.']]},
-{t:'엘리베이터 AI가 노래 한 소절을 해야 문을 열겠다고 한다.',c:[['열창한다','AI가 앙코르를 요청했다. 문은 더 늦게 열렸다.'],['계단으로 간다','등 뒤에서 AI의 서운한 한숨 소리가 들렸다.']]},
-{t:'스케이트보드를 탄 강아지가 택배 상자를 흘리고 간다.',c:[['쫓아가서 돌려준다','강아지가 명함을 줬다. 직함은 "배송 이사".'],['문 앞에 잘 둔다','5분 뒤 강아지가 별점 다섯 개를 남기고 갔다.']]}];
-const NPC={b:['하린','폐쇄 구역을 훤히 아는 배달 라이더 하린이 말했다. "그 단말기, 지하 선로에서도 신호가 잡히던데. 태워 줄까?"'],m:['도윤','도서관 구석의 남자 도윤은 단말기를 보자 얼굴이 굳었다. "그거, 내가 폐기했던 건데."'],c:['미자 할머니','수리점의 미자 할머니가 단말기를 두 번 두드리자 꺼진 화면이 살아났다. "기계는 말로 안 하면 손으로 하는 기라."'],h:['세오','비 오는 정류장에서 만난 안드로이드 세오가 물었다. "내가 누구를 기다렸는지 같이 기억해 줄래?"']};
-const ROUTE={b:['레인저'],m:['아크 해커'],c:['기계공학사'],h:['소환사']};
 const josa=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?'을':'를');
 const KEY='sync-game-v1';
 const today=()=>new Date().toLocaleDateString('sv-SE');
@@ -94,24 +86,17 @@ function next(){const m=queue.shift();if(!m){$('modal').style.display='none';ret
  (m.choices||[['확인',null]]).forEach(([label,fn])=>{const x=el('button','',label);x.onclick=()=>{if(fn)fn();next()};b.append(x)});
  $('modal').style.display='flex'}
 function logAdd(title,text){s.log.push({day:dayNo(),title,text})}
-function episode(k){const i=s.season.length;if(i>=DAYS.length||s.epDay===s.day)return;s.epDay=s.day;
- if(i===22)s.route=top1();
- const d=DAYS[i],route=(i>=22&&i<33)||i>=55,key=route?(s.route||typeOf(k)):typeOf(k),v=Object.keys(S).filter(has).map(typeSum);
- const text=storyText(i,key,i===65&&Math.min(...v)>=Math.max(...v)*.7);
- s.season.push({day:dayNo(),k:key,title:d[0],text});
- popup('book',(i+1)+'/66 · '+d[0],text);askPick()}
 // 마구 눌러서 다 열리지 않게: 보상은 하루 8개까지, 펫은 초반엔 빨리, 뒤로 갈수록 천천히
 const DAY_CAP=8,PET_DAYS=[1,1,3,5,9,14,21,30,42,56],petDay=()=>PET_DAYS[Math.min(s.pets.length,9)];
 const paidToday=()=>s.paid&&s.paid.day===s.day?s.paid.n:s.quests.filter(q=>q.done).length;
 function unlock(){
  levelGift();
  PETS.forEach(p=>{const ok=p.k?score(p.k)>=(p.need||30):p.all?minScore()>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)&&(s.count||0)>=petDay()){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
- Object.keys(NPC).forEach(k=>{if(score(k)>=20&&!s.npc.includes(k)){s.npc.push(k);logAdd(josa(NPC[k][0])+' 만났다',NPC[k][1]);popup('npc_'+k,NPC[k][0]+' 등장!',NPC[k][1])}});
  TREAS.forEach(t=>{if(t.ok(s)&&!s.treas.includes(t.id)){s.treas.push(t.id);popup(t.id,'보물 발견!',josa(t.n)+' 손에 넣었다.')}});
 
 }
-function lootBox(){popup('chest','랜덤 상자 도착!','무엇이 들어 있을까?',[['열어본다',()=>{const i=Math.floor(Math.random()*ITEMS.length);s.items[i]=(s.items[i]||0)+1;queue.unshift({key:'i'+i,title:s.items[i]>1?'또 나왔다!':'새 수집품!',text:ITEMS[i]});save();render()}]],'    ______\n   /_____/|\n  |  ??  | |\n  |______|/\n> 상자를 감지했다')}
-function randomEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];popup('bang','돌발 상황!',ev.t,ev.c.map(([label,result])=>[label,()=>{queue.unshift({key:'bang',title:label,text:result});if(!s.log.some(e=>e.text.endsWith(result)))logAdd('돌발: '+label,ev.t+' → '+result);save();render()}]))}
+// 랜덤 상자는 팝업 없이 보관함에 쌓는다
+function lootBox(){const i=Math.floor(Math.random()*ITEMS.length);s.items[i]=(s.items[i]||0)+1;s.newItem=true;return ITEMS[i]}
 function rollDay(){const d=today();if(s.day===d)return false;s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','새 하루 시작','새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
 function toggle(q){
  if(rollDay()){save();render();return}
@@ -120,11 +105,11 @@ function toggle(q){
  const food=xp(q)>=20?2:1;if(paid)s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));
  if(q.done){
   s.made[q.k]=[q.n,...(s.made[q.k]||[]).filter(n=>n!==q.n)].slice(0,10);
-  if(s.last!==s.day){streakUp();s.last=s.day;s.count=(s.count||0)+1;weekDone();episode(q.k)}
+  if(s.last!==s.day){streakUp();s.last=s.day;s.count=(s.count||0)+1;weekDone()}
   rekindle();
   unlock();
-  if(paid&&!q.rolled){q.rolled=true;const r=Math.random();if(r<.25)lootBox();else if(r<.45)randomEvent()}
-  if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const got=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(got?'\n새 옷 획득: '+got[1]:'')+'\n보너스 상자를 드려요.',null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *');lootBox()}
+  if(paid&&!q.rolled){q.rolled=true;if(Math.random()<.25)lootBox()}
+  if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const gift=lootBox();const got=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(got?'\n새 옷 획득: '+got[1]:'')+'\n보너스 수집품 「'+gift+'」을 보관함에 넣었어요.',null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *')}
   else party(q);
   if(!paid&&!s.capNote?.[s.day]){s.capNote={[s.day]:1};popup('bang','오늘 보상은 여기까지','퀘스트 체크와 기록은 계속 돼요.\n경험치, 간식, 상자는 하루 '+DAY_CAP+'개까지 받아요.')}
  }
@@ -143,12 +128,12 @@ function editBtn(q){const b=el('button','del','✎');b.setAttribute('aria-label'
 function tile(key,name,desc,locked,onclick){const t=el(onclick?'button':'div','tile'+(locked?' lock':''));if(key)t.append(icon(key,locked));t.append(el('div','',name),el('div','sub',desc));if(onclick)t.onclick=onclick;return t}
 function render(){
  const L=level();
- $('title').textContent=(s.name?s.name+' · ':'')+(s.route&&s.season.length>=23?ROUTE[s.route][0]:L>=5?'각성자':'초보 모험가');
+ $('title').textContent=(s.name?s.name+' · ':'')+(L>=5?'각성자':'초보 모험가');
  $('lv').textContent='Lv.'+L+' '+rank(L)+'랭크';
  $('xp').style.width=(capped()?100:(total()%40)/40*100)+'%';$('xpt').textContent=capped()?'지금 단계 최고 레벨 · 해낸 날이 쌓이면 올라가요':'NEXT '+(40-total()%40)+' XP';
  $('stats').replaceChildren(...s.defs.map(({id:k,n,t})=>{const d=tag('div','st',k,n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[t];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
- flameLine();weekFire();roadBox();gaugeBox();habitBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
- const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),qName(q),tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
+ flameLine();weekFire();roadBox();gaugeBox();habitBox();$('nav').querySelector('[data-p=pet]').classList.toggle('fresh',!!s.newItem);wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
+ const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');const name=qName(q),run=questStreak(q);if(run>1)name.append(el('span','days run',q.done?run+(q.days?'회째':'일째'):run+(q.days?'회':'일')+' 이어짐'));p.append(el('span','cur',q.done?'★':'▶'),name,tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
  const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
  if(later.length){const d=el('details','later');d.append(el('summary','sub','예정·다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(qName(q),editBtn(q),x);return r}));$('quests').append(d)}
@@ -158,15 +143,8 @@ function render(){
  // 가방: 누르면 설명
  const info=(key,name,text)=>()=>popup(key,name,text,WEAR[key]&&owned(key)?[[worn(key)?'빼기':WEAR[key][1],()=>{toggleWear(key);if(worn(key))queue.unshift({key,title:'꾸미기 완료!',text:'퀘스트 탭 그림에서 확인해 보세요.'})}],['닫기',null]]:undefined);
  $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,worn(t.id)?'★ 사용 중':'획득 · 보기',false,info(t.id,t.n,TREAS_INFO[t.id]+'\n\n얻은 조건: '+t.hint+'\n아래 버튼으로 꾸미기에 쓸 수 있어요.')):tile(t.id,'???',t.t?typeLabel(t.t)+' 50':t.hint,true,info(t.id,'아직 못 찾은 보물',(t.t?typeLabel(t.t)+' 50':t.hint)+'을 채우면 만날 수 있어요.'))));
- $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,worn('i'+i)?'★ 사용 중':'×'+s.items[i]+' · 보기',false,info('i'+i,n,ITEM_INFO[i]+'\n\n랜덤 상자에서 '+s.items[i]+'번 나왔어요.\n아래 버튼으로 꾸미기에 쓸 수 있어요.')):tile('i'+i,'???','랜덤 상자',true,info('i'+i,'아직 못 찾은 수집품','퀘스트를 끝내면 가끔 랜덤 상자가 와요. 올클리어하면 꼭 하나 받아요.'))));
+ $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,worn('i'+i)?'★ 사용 중':'×'+s.items[i]+' · 보기',false,info('i'+i,n,ITEM_INFO[i]+'\n\n랜덤 상자에서 '+s.items[i]+'번 나왔어요.\n아래 버튼으로 꾸미기에 쓸 수 있어요.')):tile('i'+i,'???','랜덤 상자',true,info('i'+i,'아직 못 찾은 수집품','퀘스트를 끝내면 가끔 수집품이 조용히 쌓여요. 올클리어하면 꼭 하나 받아요.'))));
 
- const open=new Set([...$('story').querySelectorAll('details[open]')].map(d=>d.dataset.k));
- const entry=(k,title,text)=>{const d=el('details');d.dataset.k=k;d.open=open.has(k);const p=el('p','',text);p.style.whiteSpace='pre-line';d.append(el('summary','',title),p);const n=k[0]==='s'&&s.picks[k.slice(1)];if(n)d.append(el('p','sub','나의 선택: '+n));return d};
- const head=(key,title,sub,locked)=>{const r=el('div','shead'+(locked?' off':'')),t=el('div');t.append(el('b','',title),el('div','sub',sub));r.append(icon(key,locked),t);return r};
- const main=el('div');const top=el('div','box');top.append(head('book','시즌 1 · '+s.season.length+'/66','하루 첫 퀘스트를 끝내면 한 편씩 열려요.'),(()=>{const bar=el('div','bar'),f=el('i');f.style.width=s.season.length/66*100+'%';f.style.background='var(--red)';bar.append(f);return bar})());main.append(top);
- CHAPTERS.forEach(([name,a,b],n)=>{const done=s.season.slice(a-1,b),box=el('div','box');box.append(head('book',done.length?name:(n+1)+'장 · ???',done.length+'/'+(b-a+1)+'편',!done.length));done.forEach((e,i)=>box.append(entry('s'+(a+i),(a+i)+'. '+e.title,e.text)));main.append(box)});
- const logs=el('div','box');logs.append(head('bang','만남과 돌발 기록',s.log.length+'편'),...s.log.map((e,i)=>entry('l'+i,'DAY '+e.day+' · '+e.title,e.text)).reverse());
- $('story').replaceChildren(main,logs);
  scene();
 }
 $('open').onclick=()=>{const opening=$('form').hidden;showForm(opening?null:false);if(opening)$('name').focus()};
@@ -179,7 +157,7 @@ $('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(!n)re
  if(q){if(q.done){const food=v=>v>=20?2:1;s.stats[q.k]=Math.max(0,s.stats[q.k]-xp(q));s.stats[data.k]+=data.d;s.food+=food(data.d)-food(xp(q))}Object.assign(q,data);unlock();showForm(false)}
  else{s.quests.push({id:Date.now(),...data});showForm(null)}
  save();render()};
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));['today','town','pet','bag','story','rec'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);scrollTo(0,0)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));['today','town','pet','rec'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);if(b.dataset.p==='pet'&&s.newItem){s.newItem=false;save();b.classList.remove('fresh')}scrollTo(0,0)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay();save();render()}});
 $('share').onclick=shareCard;
 $('gag').onclick=openGag;
@@ -197,11 +175,9 @@ $('rename').onclick=()=>{const n=prompt('캐릭터 이름 (8자까지)',s.name);
 if(s.hist[s.day]==null&&doneToday())s.hist[s.day]=doneToday();
 if(s.last&&s.hist[s.last]==null)s.hist[s.last]=1;
 // 이미 열린 편도 긴 글로
-s.season.forEach((e,i)=>{if(DAYS[i])e.text=storyText(i,e.k,e.text.includes(HIDDEN))});
 rollDay();render();
 if(document.fonts)document.fonts.ready.then(scene);
 if(!s.seen.length){s.seen=['intro'];popup(null,'DAY 1','낡은 단말기가 도착했다. 퀘스트를 완료해 스탯을 올려 보자.',null,'> BOOT ...\n> SIGNAL FOUND_\n> 발신자: 내일의 나');save()}
-askPick();
 askSex();
 // 새 버전이 올라오면 앱을 열 때 자동으로 새로고침 (버전마다 한 번만)
 async function checkUpdate(){
