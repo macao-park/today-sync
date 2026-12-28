@@ -62,7 +62,7 @@ const ROUTE={b:['레인저'],m:['아크 해커'],c:['기계공학사'],h:['소�
 const josa=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?'을':'를');
 const KEY='sync-game-v1';
 const today=()=>new Date().toLocaleDateString('sv-SE');
-const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'10분 걷기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'세수하고 보습하기',k:'c',rep:true},{id:4,n:'설거지 바로 하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[],v:2,name:'',defs:Object.entries(S).map(([id,n])=>({id,n,t:id})),made:{},clears:0,season:[],epDay:'',rest:3,ember:null,fed:{},food:0,week:'',dmg:0,won:false,kills:0,hist:{},picks:{}});
+const fresh=()=>({updated:0,day:today(),start:today(),stats:{b:0,m:0,c:0,h:0},quests:[{id:1,n:'10분 걷기',k:'b',rep:true},{id:2,n:'책 10쪽 읽기',k:'m',rep:true},{id:3,n:'세수하고 보습하기',k:'c',rep:true},{id:4,n:'설거지 바로 하기',k:'h',rep:false}],streak:0,last:'',count:0,pets:[],treas:[],items:{},npc:[],seen:[],route:'',end:'',log:[],v:2,name:'',defs:Object.entries(S).map(([id,n])=>({id,n,t:id})),made:{},clears:0,look:null,team:null,bg:null,yest:null,season:[],epDay:'',rest:3,ember:null,fed:{},food:0,week:'',dmg:0,won:false,kills:0,hist:{},picks:{}});
 let s=fresh(),queue=[];
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.stats)s=Object.assign(fresh(),migrate(x),{start:x.start||x.day})}catch(e){}
 const $=id=>document.getElementById(id);
@@ -103,7 +103,7 @@ function unlock(){
 }
 function lootBox(){popup('chest','랜덤 상자 도착!','무엇이 들어 있을까?',[['열어본다',()=>{const i=Math.floor(Math.random()*ITEMS.length);s.items[i]=(s.items[i]||0)+1;queue.unshift({key:'i'+i,title:s.items[i]>1?'또 나왔다!':'새 수집품!',text:ITEMS[i]});save();render()}]],'    ______\n   /_____/|\n  |  ??  | |\n  |______|/\n> 상자를 감지했다')}
 function randomEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];popup('bang','돌발 상황!',ev.t,ev.c.map(([label,result])=>[label,()=>{queue.unshift({key:'bang',title:label,text:result});if(!s.log.some(e=>e.text.endsWith(result)))logAdd('돌발: '+label,ev.t+' → '+result);save();render()}]))}
-function rollDay(){const d=today();if(s.day===d)return false;s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','DAY '+dayNo(),'새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
+function rollDay(){const d=today();if(s.day===d)return false;s.yest={date:s.day,list:s.quests.filter(due).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:q.done}))};s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','DAY '+dayNo(),'새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
 function toggle(q){
  if(rollDay()){save();render();return}
  q.done=!q.done;s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?xp(q):-xp(q)));
@@ -117,27 +117,6 @@ function toggle(q){
   if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const got=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(got?'\n새 옷 획득: '+got[1]:'')+'\n보너스 상자를 드려요.',null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *');lootBox()}
  }
  save();render()
-}
-function scene(){
- const m=$('map').getContext('2d'),R=(x,y,w,h,f)=>{m.fillStyle=f;m.fillRect(x,y,w,h)},hr=new Date().getHours(),night=hr<6||hr>=18,L=level();
- R(0,0,180,46,night?'#2b2d5c':'#9fd8f5');R(0,46,180,22,night?'#2a4a80':'#4a90d0');
- if(night){R(150,8,10,10,'#ffe7b0');for(let i=0;i<22;i++)R((i*41)%176,(i*17)%34,1,1,'#fff')}else[[14,12,30],[116,22,38],[70,8,22]].forEach(([x,y,w])=>{R(x,y,w,6,'#fff');R(x+6,y-3,w-14,3,'#fff')});
- [34,142].forEach(x=>R(x,20,4,32,'#5b6488'));R(0,42,180,2,'#5b6488');
- for(let x=0;x<180;x+=2){const d=Math.min(Math.abs(x-35),Math.abs(x-143));const t=x>35&&x<143?20+19*Math.sin((x-35)/108*Math.PI):20+Math.min(20,d*.6);R(x,Math.round(t),2,1,'#5b6488')}
- for(let i=0;i<20;i++)R((i*47)%176,52+(i*11)%14,6,1,'#bfe3ff');
- R(0,68,180,4,'#f2dfa0');R(0,72,180,56,'#78c850');for(let i=0;i<50;i++){const x=(i*37)%178,y=75+(i*53)%50;R(x,y,1,3,'#4e9a3a');R(x+2,y+1,1,2,'#4e9a3a')}
- R(56,72,68,56,'#e6c98a');for(let i=0;i<18;i++)R(58+(i*29)%64,76+(i*17)%48,2,1,'#c9a564');
- R(6,80,34,24,'#fff4dc');R(3,70,40,12,'#d9534f');R(9,66,28,4,'#d9534f');R(19,90,9,14,'#7a4a32');R(9,86,7,7,'#6fb7e8');R(30,86,7,7,'#6fb7e8');
- R(160,94,5,8,'#7a4a32');R(153,82,19,14,'#2f7d3f');R(157,77,11,6,'#2f7d3f');R(157,82,6,4,'#5cb85c');
- R(78,116,20,3,'rgba(0,0,0,.22)');
- if(L>=10){const c=COL[s.route]||'#d9534f';R(82,110,12,4,c);R(80,113,16,4,c);R(79,116,18,2,c)}
- if(allClear())cheer(m);
- draw(m,ME,80,98,outfit()&&outfit()[2]);
- if(L>=5){R(83,99,10,2,'#6fd6e8');R(82,100,2,3,'#6fd6e8')}
- if(L>=20){R(83,93,10,1,'#ffd27a');R(81,94,2,2,'#ffd27a');R(93,94,2,2,'#ffd27a');R(83,96,10,1,'#ffd27a')}
- const pos={gecko:[102,108],cat:[60,101],parrot:[104,78],turtle:[126,112],shrimp:[2,113],dog:[40,109],axolotl:[140,56],hamster:[60,82],rabbit:[128,76],hedgehog:[22,113]};
- s.pets.forEach(id=>{draw(m,SPR[id],...pos[id]);decorate(m,id,...pos[id])});
- R(3,3,50,15,'#20243a');R(4,4,48,13,'#f8f8f0');m.fillStyle='#20243a';m.font='9px G,monospace';m.fillText('DAY '+dayNo(),8,14);
 }
 const setDay=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)};
 function showForm(q){
@@ -156,13 +135,13 @@ function render(){
  $('lv').textContent='Lv.'+L+' '+rank(L)+'랭크';
  $('xp').style.width=(total()%40)/40*100+'%';$('xpt').textContent='NEXT '+(40-total()%40)+' XP';
  $('stats').replaceChildren(...s.defs.map(({id:k,n,t})=>{const d=tag('div','st',k,n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[t];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
- flameLine();bossBox();recoBox();$('fortune').textContent='DAY '+dayNo()+' · '+fortune()+(allClear()?' ★올클리어':'');calendar();
+ flameLine();bossBox();lateBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
  const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),qName(q),tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
  const later=s.quests.filter(q=>!due(q));
  if(later.length){const d=el('details','later');d.append(el('summary','sub','다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(qName(q),editBtn(q),x);return r}));$('quests').append(d)}
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
- $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.k?typeLabel(p.k)+' '+(p.need||30):p.hint,true);const t=tile(p.id,no+p.n,asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
+ $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.k?typeLabel(p.k)+' '+(p.need||30):p.hint,true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
  $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,'획득'):tile(t.id,'???',t.t?typeLabel(t.t)+' 50':t.hint,true)));
  $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,'×'+s.items[i]):tile('i'+i,'???','랜덤 상자',true)));
@@ -193,6 +172,8 @@ $('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(!n)re
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));['today','pet','bag','story','rec'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);scrollTo(0,0)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay();save();render()}});
 $('share').onclick=shareCard;
+$('dress').onclick=()=>{dressing=!dressing;wardrobe();if(dressing)$('wardrobe').scrollIntoView({block:'nearest'})};
+$('bubble').onclick=$('map').onclick=()=>{talkShift++;scene()};
 $('statbtn').onclick=()=>{draft=draft?null:s.defs.map(d=>({...d}));picking=-1;statPanel()};
 fillStats();
 $('reload').onclick=()=>{save();location.replace(location.pathname+'?t='+Date.now())};

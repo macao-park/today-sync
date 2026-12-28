@@ -42,24 +42,20 @@ function flameLine(){
  else if(gap<=s.rest)msg=gap+'일 쉬었어요. 휴식권이 지켜줘요';
  else msg='불꽃이 잠들었어요. 퀘스트로 다시 깨워요';
  const t=el('div');t.append(el('b','','연속 '+s.streak+'일 · 휴식권 '+s.rest),el('div','sub',msg+' · 챌린지 '+Math.min(66,s.count||0)+'/66'));
- $('chal').replaceChildren(icon('flame',!lit),t)
+ const fi=icon('flame',!lit);if(lit)fi.className='lit';$('chal').replaceChildren(fi,t)
 }
 
 /* 펫 */
 const stage=id=>(s.fed[id]||0)>=EVO[2]?2:(s.fed[id]||0)>=EVO[1]?1:0;
-function decorate(c,id,x,y){const st=stage(id);if(!st)return;
- if(st===1)draw(c,["r.r","rrr","r.r"],x+1,y-2);
- else{draw(c,["d.d.d","ddddd"],x+3,y-3);draw(c,[".d.","ddd",".d."],x+13,y-2)}}
-function petIcon(id){const cv=icon(id);decorate(cv.getContext('2d'),id,Math.floor((cv.width-Math.max(...SPR[id].map(r=>r.length)))/2),Math.max(3,Math.floor((cv.height-SPR[id].length)/2)));return cv}
 function openPet(p){
  const n=s.fed[p.id]||0,st=stage(p.id),food=Math.max(0,s.food);
  const state=['아기','성장','진화'][st]+(st<2?' · 다음 단계까지 '+(EVO[st+1]-n):' · 최종 단계');
- queue.push({key:p.id,title:p.n,text:p.d+'\n\n'+state+'\n친밀도 '+n+' · 남은 먹이 '+food,choices:[...(food?[['먹이 주기',()=>feed(p)]]:[]),['닫기',null]]});
+ queue.push({key:p.id,title:petName(p),text:p.d+(st<2?'\n진화하면 「'+EVOLVED[p.id][0]+'」':'')+'\n\n'+state+'\n친밀도 '+n+' · 남은 먹이 '+food,choices:[...(food?[['먹이 주기',()=>feed(p)]]:[]),['닫기',null]]});
  if($('modal').style.display!=='flex')next()
 }
 function feed(p){
  if(s.food<1)return;const before=stage(p.id);s.food--;s.fed[p.id]=(s.fed[p.id]||0)+1;
- if(stage(p.id)>before){const big=stage(p.id)===2,t=p.n+(big?' 진화!':' 성장!');logAdd(t,big?'머리에 작은 왕관이 생겼다. 선물을 물고 왔다.':'조금 자랐다. 빨간 리본이 생겼다.');popup(p.id,t,big?'머리에 작은 왕관이 생겼어요. 선물도 물고 왔네요.':'조금 자랐어요. 빨간 리본을 달았어요.');if(big)lootBox()}
+ if(stage(p.id)>before){const big=stage(p.id)===2,t=p.n+(big?' 진화!':' 성장!');logAdd(t,big?EVOLVED[p.id][0]+'(으)로 진화했다. 날개와 왕관이 생겼고 선물을 물고 왔다.':'조금 자랐다. 빨간 리본이 생겼다.');popup(p.id,t,big?'「'+EVOLVED[p.id][0]+'」가 됐어요! 색이 바뀌고 날개와 왕관이 생겼어요. 선물도 물고 왔네요.':'조금 자랐어요. 빨간 리본을 달았어요.');if(big)lootBox()}
  else{const r=['오물오물. 기분이 좋아 보인다.','한 입에 꿀꺽. 더 달라는 눈빛이다.','먹이를 아껴 두었다가 몰래 먹었다.','내 손끝에 살짝 기댔다.'];queue.unshift({key:p.id,title:'냠냠',text:r[s.fed[p.id]%r.length],choices:[...(s.food>0?[['한 번 더',()=>feed(p)]]:[]),['닫기',null]]})}
  save();render()
 }
@@ -74,7 +70,7 @@ function hit(n){bossSync();if(s.won)return;s.dmg=Math.max(0,s.dmg+n);
 function bossBox(){bossSync();const b=boss(),left=Math.max(0,BOSS_HP-s.dmg),t=el('div'),bar=el('div','bar'),f=el('i');
  f.style.width=(s.won?0:left/BOSS_HP*100)+'%';f.style.background='#c8463c';bar.append(f);
  t.style.flex=1;t.append(el('b','',s.won?b.n+' 퇴치 완료':'주간 보스 · '+b.n),bar,el('div','sub',s.won?'다음 월요일에 새 보스가 나타나요':'HP '+left+'/'+BOSS_HP+' · 퀘스트 1개 = 1 데미지'));
- const i=bossIcon();if(s.won)i.style.opacity=.3;$('boss').replaceChildren(i,t)}
+ const i=bossIcon();if(s.won)i.style.opacity=.3;else i.className='alive';$('boss').replaceChildren(i,t)}
 
 /* 갈림길 선택 */
 const CHOICES={
@@ -131,14 +127,14 @@ function celebrate(){ /* 전체 화면 축하: 불꽃놀이 · 색종이 · 점�
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  box.append(cv,el('div','','★ ALL CLEAR ★'),el('p','','오늘 퀘스트 완료! 화면을 누르면 닫혀요'));document.body.append(box);
  const col=['#ff6b6b','#ffd27a','#8ff0c0','#8fd6e8','#f4a7b9','#c9a0ff'],bits=Array.from({length:70},(_,i)=>({x:(i*53)%180,y:-(i*29)%360,v:1+i%3*.6,f:col[i%6]}));
- const pets=s.pets.slice(-4);let t=0,timer;
+ const pets=team();let t=0,timer;
  const close=()=>{clearInterval(timer);box.remove()};box.onclick=close;
  const frame=()=>{t++;c.clearRect(0,0,180,360);
   [[40,70,0],[140,100,14],[90,45,28],[35,250,21],[150,270,7]].forEach(([x,y,d],i)=>{const r=(t+d)%40;if(r>28)return;c.fillStyle=col[(i+Math.floor((t+d)/40))%6];for(let a=0;a<12;a++){const q=a*Math.PI/6,R=r*1.3;c.fillRect(Math.round(x+Math.cos(q)*R),Math.round(y+Math.sin(q)*R+r*r/90),3,3);c.fillRect(Math.round(x+Math.cos(q)*R*.6),Math.round(y+Math.sin(q)*R*.6),2,2)}});
   bits.forEach((b,i)=>{b.y+=b.v*2;if(b.y>360)b.y=-6;c.fillStyle=b.f;c.fillRect(b.x+Math.round(Math.sin((t+i)/5)*3),b.y,3,(t+i)%8<4?5:2)});
   const jump=still?0:Math.round(Math.abs(Math.sin(t/4))*14);
-  c.save();c.translate(66,194-jump);c.scale(3,3);draw(c,ME,0,0,outfit()&&outfit()[2]);c.restore();
-  pets.forEach((id,i)=>draw(c,SPR[id],[40,124,16,148][i],244-(still?0:Math.round(Math.abs(Math.sin(t/4+i+1))*10))));
+  c.save();c.translate(66,194-jump);c.scale(3,3);drawMe(c,0,0);c.restore();
+  pets.forEach((id,i)=>drawPet(c,id,[40,124,16,148][i],244-(still?0:Math.round(Math.abs(Math.sin(t/4+i+1))*10))));
  };
  if(still){t=12;frame()}else{frame();timer=setInterval(frame,60)}
  setTimeout(close,7000)

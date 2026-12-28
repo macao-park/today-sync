@@ -47,15 +47,22 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 #party{position:fixed;inset:0;z-index:20;background:#10142a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
 #party canvas{width:100%;max-width:520px;height:100%;object-fit:cover;position:absolute}#party div{position:relative;font-size:34px;font-weight:700;color:#ffe27a;text-shadow:3px 3px 0 #c8463c;animation:pop .6s ease-out}#party p{position:relative;margin-top:310px}
 @keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
-#reload{position:absolute;top:8px;right:8px;background:var(--paper);border:3px solid var(--ink);padding:4px 10px;font-weight:700}
 .days{display:block;font-size:10px;line-height:1.3;color:var(--sub)}
 .srow{display:flex;gap:6px;margin:6px 0}.srow input{width:90px}.srow .emo{flex:none;width:44px;border:2px solid var(--ink);background:#fff}.pix{width:18px;height:18px;vertical-align:-3px}.st .bar{margin-top:2px}.icons{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.icons button{border:2px solid var(--ink);background:#fff;padding:5px 0}.icons button.on{background:#ffe27a}.srow select{flex:1;min-width:0}.srow .del:disabled{opacity:.25}
+#stage{position:relative}#daychip,#dress,#reload{position:absolute;background:var(--paper);border:2px solid var(--ink);padding:2px 8px;font-size:12px;font-weight:700;line-height:18px}#daychip{top:8px;left:8px}#reload{top:8px;right:8px}#dress{bottom:8px;right:8px}
+#bubble{position:absolute;bottom:27%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:12px;line-height:18px;white-space:nowrap}#bubble::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-7px;border:4px solid transparent;border-top-color:var(--ink);border-bottom:0;border-width:6px 4px 0}
+#fortune{font-size:12px;padding:4px 8px}#wardrobe .me{width:96px;display:block;margin:4px auto}#wardrobe .chip.on{background:var(--ink);color:#fff}#wardrobe .chip:disabled{opacity:.4}#wardrobe .swatch{width:32px;height:28px}#wardrobe .swatch.on{outline:3px solid var(--red)}
+#late summary{font-weight:700}#late .pick.q{width:100%}
+@media (prefers-reduced-motion:no-preference){#chal canvas.lit{animation:flicker .6s steps(1) infinite;transform-origin:50% 100%}#boss canvas.alive{animation:hover 1.2s steps(1) infinite}}
+@keyframes flicker{0%{transform:none}25%{transform:scale(.94,1.1)}50%{transform:scale(1.06,.95) skewX(3deg)}75%{transform:scale(.97,1.05) skewX(-3deg)}}
+@keyframes hover{0%{transform:none}25%{transform:translateY(-4px)}50%{transform:translateY(-4px) rotate(-6deg)}75%{transform:translateY(0) scale(1.08,.92)}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <section id="p-today">
-<div style="position:relative"><canvas id="map" width="180" height="128" role="img" aria-label="마을에 서 있는 내 캐릭터와 펫"></canvas><button id="reload" aria-label="최신 버전으로 새로고침">↻ v18</button></div>
+<div id="stage"><canvas id="map" width="180" height="128" role="img" aria-label="마을에 서 있는 내 캐릭터와 펫"></canvas><span id="daychip"></span><button id="reload" aria-label="최신 버전으로 새로고침">↻ v19</button><button id="bubble" aria-label="캐릭터의 말"></button><button id="dress">꾸미기</button></div>
+<div class="box" id="wardrobe" hidden></div>
 <div class="box" id="fortune" style="text-align:center;font-weight:700;margin-top:8px"></div>
 <div class="box"><div style="display:flex;justify-content:space-between"><span><b id="title"></b> <button id="rename" aria-label="캐릭터 이름 바꾸기">✎</button></span><span id="lv"></span></div><div class="bar"><i id="xp"></i></div><div class="sub" id="xpt"></div><div class="stats" id="stats"></div><div style="text-align:right"><button class="sub" id="statbtn">⚙ 스탯 설정</button></div></div>
 <div class="box" id="statset" hidden></div>
@@ -64,6 +71,7 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 <div class="head"><b>오늘의 퀘스트</b><button id="open">+ 추가</button></div>
 <div class="box" id="form" hidden><form id="add"><b id="formtitle" style="width:100%" hidden>퀘스트 수정</b><input id="name" placeholder="가벼운 할 일부터 적어보세요" maxlength="60" autocomplete="off"><button class="pri" id="save">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><select id="rep" aria-label="반복" style="flex-basis:100%"><option value="none">반복 안 함</option><option value="daily">매일 반복</option><option value="week">요일 선택 반복</option></select><div id="days" hidden></div></form><div id="reco"></div></div>
 <div class="box" id="quests"></div>
+<div class="box" id="late" hidden></div>
 <div style="display:flex;gap:6px;margin-bottom:6px"><button class="bk" id="backup">기록 백업</button><button class="bk" id="restore">불러오기</button></div>
 <div class="box" id="bkbox" hidden><div class="sub" id="bkmsg" aria-live="polite"></div><textarea id="bktext" rows="4" aria-label="백업 코드"></textarea><button class="pri" id="bkgo">이 코드로 복원</button></div>
 </section>
@@ -74,8 +82,9 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=18"></script>
-<script src="extra.js?v=18"></script>
-<script src="game.js?v=18"></script>
+<script src="season.js?v=19"></script>
+<script src="extra.js?v=19"></script>
+<script src="scene.js?v=19"></script>
+<script src="game.js?v=19"></script>
 </body>
 </html>

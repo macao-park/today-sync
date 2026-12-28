@@ -1,0 +1,160 @@
+// 마을 화면: 배경·낮밤·말풍선·움직임·꾸미기·펫 동행/진화·어제 체크
+
+/* ---------- 캐릭터 꾸미기 ---------- */
+const STYLES=[['bob','단발'],['long','긴 머리'],['pony','포니테일'],['bun','똥머리'],['short','숏컷']];
+const HAIRS=[['갈색','#7a4a32','#b9774c'],['검정','#2b2b38','#4a4a62'],['금발','#d9a441','#f6d77a'],['빨강','#a83f35','#d9705a'],['분홍','#d9799f','#f4aac6'],['민트','#3f9c93','#82d4c8']];
+const CLOTHS=[['auto','기본',null,0],['red','빨강',{j:'#d9534f',b:'#333a52'},0],['green','초록',{j:'#4e9a5a',b:'#4a4438'},0],['sky','하늘',{j:'#5fb4de',b:'#3d5a8a'},0],['pink','분홍',{j:'#f08fb0',b:'#6a5a78'},0],['yellow','노랑',{j:'#f2c230',b:'#4b6fb0'},0],['purple','보라',{j:'#9b6fd0',b:'#3b3b4a'},10],['gold','황금',{j:'#ffd23f',b:'#8a5a3a'},20]];
+const ACCS=[['none','없음'],['glasses','안경'],['ribbon','리본'],['cap','모자'],['headset','헤드셋']];
+const look=()=>Object.assign({style:'bob',hair:0,cloth:'auto',acc:'none'},s.look);
+function meRows(style,blink){
+ const r=ME.map(x=>[...x]);
+ if(style==='short')for(let y=9;y<=12;y++)[0,1,2,3,12,13,14,15].forEach(x=>{if('hk'.includes(r[y][x]))r[y][x]=(y===9&&(x===3||x===12))?'s':'.'});
+ if(style==='long')for(let y=11;y<=16;y++){const edge=y===16;[0,15].forEach(x=>r[y][x]='k');[1,2,13,14].forEach(x=>r[y][x]=edge?'k':'h')}
+ if(blink){r[7]=r[7].map(c=>'wk'.includes(c)?'s':c)}
+ return r.map(x=>x.join(''))
+}
+function drawMe(c,x,y,blink,lk){
+ lk=lk||look();const hc=HAIRS[lk.hair]||HAIRS[0],cl=CLOTHS.find(v=>v[0]===lk.cloth),o=outfit();
+ const pal=Object.assign({h:hc[1],H:hc[2]},lk.cloth==='auto'?(o&&o[2]):cl&&cl[2]);
+ if(lk.style==='pony')draw(c,["kk...","khk..","khhk.",".khhk",".khhk",".khhk","..khk","..kk."],x+14,y+4,pal);
+ if(lk.style==='bun')[x,x+11].forEach(bx=>draw(c,[".kkk.","khHhk","khhhk",".kkk."],bx,y-2,pal));
+ draw(c,meRows(lk.style,blink),x,y,pal);
+ if(lk.acc==='glasses')draw(c,["kkkk..kkkk","k..kkkk..k","k..k..k..k","kkkk..kkkk"],x+3,y+6);
+ if(lk.acc==='ribbon')draw(c,["rr.rr","rrrrr","rr.rr"],x+10,y);
+ if(lk.acc==='cap')draw(c,["....kkkkkkkk....","..kkrrrrrrrrkk..",".krrrrwwwrrrrrk.",".krrrrrrrrrrrrk.",".kkkkkkkkkkkkkkkkk"],x,y-1);
+ if(lk.acc==='headset'){draw(c,["..kkkkkkkkkk..",".k..........k."],x+1,y-1);[x-1,x+14].forEach(hx=>draw(c,["kkk","krk","krk","kkk"],hx,y+6))}
+}
+
+/* ---------- 펫: 성장·진화·동행 ---------- */
+const EVOLVED={gecko:['드래곤 게코',{y:'#4fd1a5',Y:'#a6f0c6'}],parrot:['무지개 앵무새',{g:'#4aa8ff',G:'#8a5cf0',d:'#ffd23f'}],turtle:['등대 거북이',{G:'#4b6fb0',g:'#8fd6e8'}],cat:['별빛 고양이',{n:'#8a7ad9',P:'#ffd27a'}],shrimp:['수호 새우',{c:'#ffd23f',P:'#ff8a5c'}],dog:['썬더 강아지',{e:'#ffd23f',c:'#4aa8ff'}],axolotl:['구름 우파루파',{P:'#bfe3ff',r:'#8a5cf0'}],hamster:['번개 햄스터',{y:'#ffe14a',P:'#ff8a5c'}],rabbit:['달토끼',{e:'#d9c8ff',P:'#ffd27a'}],hedgehog:['별가시 고슴도치',{n:'#3f7fb0',h:'#ffe14a'}]};
+const petName=p=>stage(p.id)===2?EVOLVED[p.id][0]:p.n;
+const petW=id=>Math.max(...SPR[id].map(r=>r.length));
+const WING=["ww....","wwww..",".wwwww","..wwww","....ww"];
+function drawPet(c,id,x,y,f){
+ const st=stage(id),w=petW(id),h=SPR[id].length;
+ if(st===2){const up=(f||0)%2;draw(c,WING,x-5,y+1-up);draw(c,WING.map(r=>[...r].reverse().join('')),x+w-1,y+1-up)}
+ draw(c,SPR[id],x,y,st===2?EVOLVED[id][1]:null);
+ if(st===1)draw(c,["r.r","rrr","r.r"],x+1,y-2);
+ if(st===2){draw(c,["d.d.d","ddddd"],x+3,y-3);c.fillStyle='#fff27a';[[w+4,-2],[-6,h-2],[w+2,h]].forEach(([a,b],i)=>{if(((f||0)+i)%3){c.fillRect(x+a,y+b-1,1,3);c.fillRect(x+a-1,y+b,3,1)}})}
+}
+function petIcon(id){const cv=el('canvas'),size=Math.max(petW(id),SPR[id].length)+(stage(id)===2?12:4);cv.width=cv.height=size;drawPet(cv.getContext('2d'),id,Math.floor((size-petW(id))/2),Math.floor((size-SPR[id].length)/2)+1,1);return cv}
+const team=()=>(s.team||s.pets.slice(0,3)).filter(id=>s.pets.includes(id)).slice(0,4);
+
+/* ---------- 배경 ---------- */
+const BGS=[['sea','광안리 바닷가',1],['park','벚꽃 공원',8],['roof','도시 옥상',22],['space','별빛 관측소',45]];
+const bgKey=()=>{const open=BGS.filter(b=>dayNo()>=b[2]);return (open.find(b=>b[0]===s.bg)||open[open.length-1])[0]};
+const isNight=()=>{const h=new Date().getHours();return h<6||h>=18};
+function background(m,R,night){
+ const bg=bgKey(),sky=(a,b)=>R(0,0,180,72,night?b:a);
+ const clouds=()=>[[14,12,30],[116,22,38],[70,8,22]].forEach(([x,y,w])=>{R(x,y,w,6,'#fff');R(x+6,y-3,w-14,3,'#fff')});
+ const stars=()=>{R(112,9,10,10,'#ffe7b0');for(let i=0;i<26;i++)R((i*41)%176,(i*17)%40,1,1,'#fff')};
+ if(bg==='sea'){
+  sky('#9fd8f5','#1b1d48');night?stars():clouds();R(0,46,180,22,night?'#1d3566':'#4a90d0');
+  const br=night?'#8fa0d8':'#5b6488';[34,142].forEach(x=>R(x,20,4,32,br));R(0,42,180,2,br);
+  for(let x=0;x<180;x+=2){const d=Math.min(Math.abs(x-35),Math.abs(x-143));const t=x>35&&x<143?20+19*Math.sin((x-35)/108*Math.PI):20+Math.min(20,d*.6);R(x,Math.round(t),2,1,br)}
+  if(night)for(let x=4;x<180;x+=9)R(x,41,2,2,['#ffd27a','#ff8ab0','#8ff0c0'][x%3]);
+  for(let i=0;i<20;i++)R((i*47)%176,52+(i*11)%14,6,1,night?'#4a6ab0':'#bfe3ff');
+  R(0,68,180,4,night?'#8f8560':'#f2dfa0');R(0,72,180,56,night?'#2f5c46':'#78c850');
+  R(56,72,68,56,night?'#8a785a':'#e6c98a');
+  R(6,80,34,24,night?'#8d86a0':'#fff4dc');R(3,70,40,12,night?'#8a3a40':'#d9534f');R(19,90,9,14,'#7a4a32');[9,30].forEach(x=>R(x,86,7,7,night?'#ffe27a':'#6fb7e8'));
+  R(160,94,5,8,'#7a4a32');R(153,82,19,14,night?'#1d4a2c':'#2f7d3f');R(157,77,11,6,night?'#1d4a2c':'#2f7d3f')
+ }else if(bg==='park'){
+  sky('#bfe6f8','#24245a');night?stars():clouds();R(0,56,180,16,night?'#3a4a6a':'#a9d6a0');R(0,72,180,56,night?'#2f5c46':'#8fd068');R(56,72,68,56,night?'#8a785a':'#ecd7a4');
+  [[8,58],[38,50],[136,52],[162,60]].forEach(([x,y])=>{R(x+7,y+18,5,28,'#7a4a32');const p=night?'#a86a98':'#f7b6cd',q=night?'#c488b0':'#ffd4e2';R(x,y+4,20,18,p);R(x+3,y,14,6,p);R(x+4,y+4,6,5,q);R(x+12,y+12,5,4,q)});
+  for(let i=0;i<24;i++)R((i*43)%176,30+(i*29)%92,2,1,'#f7b6cd');
+  if(night)[48,130].forEach(x=>{R(x,80,2,24,'#55536a');R(x-2,76,6,6,'#ffe27a')})
+ }else if(bg==='roof'){
+  sky('#ffd9a8','#141638');night?stars():clouds();
+  for(let i=0;i<9;i++){const x=i*21-2,h=20+(i*37)%34;R(x,76-h,18,h,night?'#2b2f5c':'#9a8fb4');for(let y=80-h;y<72;y+=7)for(let k=3;k<15;k+=6)R(x+k,y,2,3,night&&(i+y+k)%3?'#ffd27a':'#e8e0f4')}
+  R(0,76,180,52,night?'#4a4a62':'#b8b4bc');for(let x=0;x<180;x+=16)R(x,76,2,14,'#6a6678');R(0,76,180,2,'#6a6678');R(0,89,180,2,'#6a6678');
+  R(14,96,16,14,'#8a5a3a');R(12,86,20,12,'#4e9a5a');R(150,98,20,12,'#d9534f');R(154,94,12,4,'#d9534f')
+ }else{
+  sky('#6a72c8','#0b0c26');for(let i=0;i<44;i++)R((i*53)%178,(i*31)%68,1,1,'#fff');R(138,10,16,16,'#f2a541');R(132,17,28,2,'#ffd27a');R(20,14,8,8,'#8fd6e8');
+  R(0,72,180,56,night?'#3a3a5c':'#6a6a90');for(let i=0;i<14;i++)R((i*47)%170,80+(i*23)%44,8,2,night?'#2b2b48':'#55557a');
+  R(8,52,34,24,'#c8c8dc');R(12,44,26,10,'#8fd6e8');R(24,36,3,10,'#c8c8dc');R(20,62,9,14,'#4a4a62');R(150,56,4,30,'#c8c8dc');R(154,56,16,9,'#d9534f')
+ }
+}
+
+/* ---------- 마을 그리기 (움직임) ---------- */
+let frameNo=0;
+const WALK=[0,0,1,3,5,7,8,8,8,7,5,3,1,0,0,0,-1,-3,-5,-7,-8,-8,-8,-7,-5,-3,-1,0];
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scene(){
+ const m=$('map').getContext('2d'),R=(x,y,w,h,f)=>{m.fillStyle=f;m.fillRect(x,y,w,h)},L=level(),f=frameNo,dx=still()?0:WALK[f%WALK.length],bob=still()?0:f%2;
+ background(m,R,isNight());
+ const x=82+dx,y=98-(dx&&bob?1:0);
+ R(x-2,116,20,3,'rgba(0,0,0,.22)');
+ if(L>=10){const c=COL[s.route]||'#d9534f';R(x+2,y+12,12,4,c);R(x,y+15,16,4,c);R(x-1,y+18,18,2,c)}
+ if(allClear())cheer(m);
+ drawMe(m,x,y,f%11===10);
+ if(L>=5){R(x+3,y+1,10,2,'#6fd6e8');R(x+2,y+2,2,3,'#6fd6e8')}
+ if(L>=20){R(x+3,y-5,10,1,'#ffd27a');R(x+1,y-4,2,2,'#ffd27a');R(x+13,y-4,2,2,'#ffd27a');R(x+3,y-2,10,1,'#ffd27a')}
+ const slots=[-26,22,-48,44];
+ team().forEach((id,i)=>{const px=82+dx+slots[i],hop=still()?0:((f+i*2)%6===0?3:(f+i)%2);R(px+2,118,petW(id)-4,2,'rgba(0,0,0,.2)');drawPet(m,id,px,119-SPR[id].length-hop,f+i)});
+ $('daychip').textContent='DAY '+dayNo();
+ $('bubble').textContent=words();$('bubble').style.left=Math.max(30,Math.min(70,(x+8)/180*100))+'%'
+}
+setInterval(()=>{if(document.hidden||$('p-today').hidden)return;frameNo++;scene()},450);
+
+/* ---------- 말풍선 ---------- */
+const TALK=[[5,11,['좋은 아침! 오늘도 반가워','기지개 쭉, 천천히 시작해요','아침 물 한 잔 어때요?','오늘의 너, 벌써 멋져','햇살이 네 편이래']],
+[11,14,['점심은 맛있게 먹었어?','맛있는 거 먹고 힘내자','잠깐 산책 어때요?','반나절이나 해냈어!','너랑 있으면 든든해']],
+[14,18,['졸리면 스트레칭 한 번!','천천히 가도 괜찮아','하나만 더 해볼까?','달콤한 게 당기는 시간','지금도 충분히 잘하고 있어']],
+[18,22,['오늘 하루 수고했어','저녁 바람이 좋다','네가 해낸 걸 난 알아','맛있는 저녁 먹기!','집에 오니 좋다, 그치?']],
+[22,5,['이제 푹 쉬어도 돼','오늘도 고마웠어','좋은 꿈 꿔요','폰은 살짝 내려놓기','내일도 여기서 기다릴게']]];
+let talkShift=0;
+function words(){const h=new Date().getHours(),list=(TALK.find(([a,b])=>a<b?h>=a&&h<b:h>=a||h<b))[2];
+ if(allClear()&&(h+talkShift)%2===0)return '올클리어라니, 최고야!';
+ return list[(h+dayNo()+talkShift)%list.length]}
+
+/* ---------- 꾸미기 패널 ---------- */
+let dressing=false;
+function wardrobe(){
+ const box=$('wardrobe');box.hidden=!dressing;if(!dressing)return;
+ const lk=look(),set=(k,v)=>{s.look=Object.assign(look(),{[k]:v});save();render()};
+ const row=(title,items)=>{const d=el('div');d.append(el('div','sub',title),...items);return d};
+ const chip=(label,on,fn,off)=>{const b=el('button','chip'+(on?' on':''),label);b.setAttribute('aria-pressed',!!on);b.disabled=!!off;b.onclick=fn;return b};
+ const cv=el('canvas');cv.width=24;cv.height=26;drawMe(cv.getContext('2d'),4,4);cv.className='me';
+ const mine=team();
+ box.replaceChildren(el('b','','꾸미기'),cv,
+  row('머리 모양',STYLES.map(([k,n])=>chip(n,lk.style===k,()=>set('style',k)))),
+  row('머리색',HAIRS.map((h,i)=>{const b=chip('',lk.hair===i,()=>set('hair',i));b.style.background=h[1];b.classList.add('swatch');b.setAttribute('aria-label',h[0]);return b})),
+  row('옷',CLOTHS.map(([k,n,,need])=>chip((s.clears||0)<need?n+' (올클 '+need+')':n,lk.cloth===k,()=>set('cloth',k),(s.clears||0)<need))),
+  row('액세서리',ACCS.map(([k,n])=>chip(n,lk.acc===k,()=>set('acc',k)))),
+  row('함께 걷는 펫 (최대 4)',s.pets.length?PETS.filter(p=>s.pets.includes(p.id)).map(p=>chip(petName(p),mine.includes(p.id),()=>{if(mine.includes(p.id))s.team=mine.filter(i=>i!==p.id);else if(mine.length<4)s.team=[...mine,p.id];else{popup('bang','자리가 꽉 찼어요','펫은 4마리까지 함께 걸어요. 한 마리를 먼저 빼 주세요.');return}save();render()})):[el('div','sub','아직 펫이 없어요. 스탯 30이 되면 첫 펫을 만나요.')]),
+  row('배경',BGS.map(([k,n,day])=>chip(dayNo()<day?n+' (DAY '+day+')':n,bgKey()===k,()=>{s.bg=k;save();render()},dayNo()<day))))
+}
+
+/* ---------- 어제 못 체크한 퀘스트 ---------- */
+const yday=()=>addDays(s.day,-1);
+function yList(){
+ const y=yday();if(y<s.start)return null;
+ if(!s.yest||s.yest.date!==y){const wd=new Date(y+'T12:00:00').getDay(),midnight=Date.parse(s.day+'T00:00:00');
+  s.yest={date:y,guess:true,list:s.quests.filter(q=>(q.rep||!q.done)&&(!q.days||q.days.includes(wd))&&q.id<midnight).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:false}))}}
+ return s.yest
+}
+function lateToggle(q){
+ const y=yday(),n=q.d>=20?2:1,k=s.stats[q.k]===undefined?s.defs[0].id:q.k;q.done=!q.done;
+ s.stats[k]=Math.max(0,s.stats[k]+(q.done?q.d:-q.d));s.food+=q.done?n:-n;
+ const before=s.hist[y];s.hist[y]=Math.max(0,(before>0?before:0)+(q.done?1:-1));
+ if(monday()<=y)hit(q.done?1:-1);
+ if(q.done){
+  if(!(before>0)){ /* 어제의 첫 완료: 불꽃 이어 붙이기 */
+   s.count=(s.count||0)+1;
+   if(!s.last||s.last<y){const now=s.day;s.day=y;streakUp();s.last=y;s.day=now}
+   else if(s.last===s.day){if(before===-1){s.rest=Math.min(MAXREST,s.rest+1);s.streak++}else if(s.ember&&s.ember.date===s.day){s.streak+=s.ember.streak+1;s.ember=null}}
+  }
+  const orig=s.quests.find(a=>a.id===q.id);if(orig&&!orig.rep&&!orig.done)s.quests=s.quests.filter(a=>a!==orig);
+  unlock()
+ }
+ save();render()
+}
+function lateBox(){
+ const box=$('late'),data=yList();box.hidden=!data||!data.list.length;if(box.hidden)return;
+ const open=box.querySelector('details')&&box.querySelector('details').open,d=el('details');d.open=!!open;
+ const left=data.list.filter(q=>!q.done).length;
+ d.append(el('summary','','어제 못 체크한 퀘스트 '+left+'개'));
+ if(data.guess&&s.hist[data.date]>0)d.append(el('div','sub','어제 이미 체크한 것은 빼고 눌러 주세요.'));
+ data.list.forEach(q=>{const b=el('button','pick q'+(q.done?' done':''));b.setAttribute('aria-pressed',!!q.done);b.append(el('span','cur',q.done?'★':'▶'),el('span','t',q.n),tag('span','sub',s.stats[q.k]===undefined?s.defs[0].id:q.k,'+'+q.d));b.onclick=()=>lateToggle(q);d.append(b)});
+ box.replaceChildren(d)
+}
