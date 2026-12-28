@@ -104,8 +104,10 @@ function visitView(){
  CHEERS.forEach((text,i)=>{const b=btn(text,()=>send(uid,'cheer',i));b.disabled=sent('cheer');d.append(b)});
  // 직접 쓴 메시지도 하루 한 번의 응원 도장
  const cform=el('form'),cin=el('input'),cbtn=el('button','pri','보내기');cform.id='cheerform';cin.id='cmsg';cin.maxLength=40;cin.placeholder='직접 쓰기 (40자까지)';cin.autocomplete='off';cin.setAttribute('aria-label','응원 메시지 직접 쓰기');
- cin.value=cheerDraft;cin.oninput=()=>cheerDraft=cin.value;cin.disabled=cbtn.disabled=sent('cheer');
- cform.append(cin,cbtn);cform.onsubmit=e=>{e.preventDefault();const text=cin.value.trim();if(!text)return;cin.blur();send(uid,'cheer',0,text)};d.append(cform);
+ cin.value=cheerDraft;cin.oninput=()=>cheerDraft=cin.value;
+ cform.append(cin,cbtn);cform.onsubmit=e=>{e.preventDefault();const text=cin.value.trim();if(!text)return;cin.blur();send(uid,'cheer',0,text)};
+ // 이미 보낸 날은 눌리지 않는 칸 대신 이유를 알려 준다
+ d.append(sent('cheer')?el('div','sub','오늘 도장은 이미 보냈어요. 내일 다시 쓸 수 있어요.'):cform);
  const steal=btn(sent('steal')?'오늘은 이미 서리했어요':'간식 1개 서리하기',()=>send(uid,'steal',0));steal.disabled=sent('steal');
  d.append(el('div','sub','장난'),steal,el('div'),btn('← 우리 집으로',()=>{visiting=null;townMsg='';townBox()}),btn('친구 삭제',()=>{if(!confirm(g.name+'님을 친구에서 삭제할까요?'))return;s.friends=friends().filter(x=>x.uid!==uid);delete guests[uid];keepGuests();visiting=null;change()}));
  if(townMsg)d.append(el('div','sub',townMsg));
