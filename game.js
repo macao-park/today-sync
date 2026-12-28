@@ -76,7 +76,7 @@ const top1=()=>Object.keys(S).sort((a,b)=>typeSum(b)-typeSum(a))[0];
 const dayNo=()=>Math.max(1,Math.round((Date.parse(today())-Date.parse(s.start))/864e5)+1);
 function save(){if(window.frozen)return;s.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}if(window.onSave)onSave()}
 function draw(c,rows,x,y,pal,flat){rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){c.fillStyle=flat||(pal&&pal[ch])||C[ch];c.fillRect(x+i,y+j,1,1)}}))}
-function icon(key,locked){if(key==='sexpick')return sexIcon();if(key==='road')return roadCanvas();const cv=el('canvas');let rows,pal;if(key==='flame'){rows=FLAME;pal={r:'#e8573f',y:'#f2a541',d:'#ffe27a'}}else if(key.startsWith('npc_')){rows=ME;pal=NPCPAL[key.slice(4)]}else rows=SPR[key];
+function icon(key,locked){if(key==='sexpick')return sexIcon();const cv=el('canvas');let rows,pal;if(key==='flame'){rows=FLAME;pal={r:'#e8573f',y:'#f2a541',d:'#ffe27a'}}else if(key.startsWith('npc_')){rows=ME;pal=NPCPAL[key.slice(4)]}else rows=SPR[key];
  const w=Math.max(...rows.map(r=>r.length)),size=key.startsWith('npc_')?20:Math.max(w,rows.length);cv.width=cv.height=size;
  draw(cv.getContext('2d'),rows,Math.floor((size-w)/2),Math.floor((size-rows.length)/2),pal,locked?'#8d8d86':null);return cv}
 function popup(key,title,text,choices,art){queue.push({key,title,text,choices,art});if($('modal').style.display!=='flex')next()}
@@ -111,7 +111,7 @@ function toggle(q){
  const food=xp(q)>=20?2:1;s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));hit(q.done?1:-1);
  if(q.done){
   s.made[q.k]=[q.n,...(s.made[q.k]||[]).filter(n=>n!==q.n)].slice(0,10);
-  if(s.last!==s.day){streakUp();s.last=s.day;s.count=(s.count||0)+1;if(s.count<=66)popup('road','한 걸음 올라갔어요!',stepText());episode(q.k)}
+  if(s.last!==s.day){streakUp();s.last=s.day;s.count=(s.count||0)+1;weekDone();episode(q.k)}
   rekindle();
   unlock();
   if(!q.rolled){q.rolled=true;const r=Math.random();if(r<.25)lootBox();else if(r<.45)randomEvent()}

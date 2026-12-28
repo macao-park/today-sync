@@ -159,12 +159,14 @@ addEventListener('cloud-user',()=>{published='';joinedAt=0;visiting=null;townMsg
 /* ---------- 우리 마을: 친구가 놀러 와 있다 ---------- */
 // 이름표는 캔버스 대신 화면 글자로: 다른 버튼과 같은 크기·테두리
 window.drawGuests=(m,f)=>{
- const list=me()?friends().map(x=>guests[x.uid]).filter(Boolean).slice(0,2):[],stage=$('stage');
+ const list=me()?friends().filter(x=>(s.bye||{})[x.uid]!==s.day&&guests[x.uid]).map(x=>Object.assign({uid:x.uid},guests[x.uid])).slice(0,2):[],stage=$('stage');
  const tags=stage.querySelectorAll('.tagname');for(let i=list.length;i<tags.length;i++)tags[i].remove();
  list.forEach((g,i)=>{
   const x=[8,154][i]+(still()?0:[0,1,2,3,3,2,1,0][(f+i*3)%8]),y=80;
   m.fillStyle='rgba(0,0,0,.22)';m.fillRect(x-1,y+18,18,3);drawMe(m,x,y,(f+i*4)%13===12,g.look);
-  const tag=tags[i]||stage.appendChild(el('span','tagname'));tag.textContent=g.name;
+  const tag=tags[i]||stage.appendChild(el('button','tagname'));tag.textContent=g.name+' ✕';tag.type='button';tag.setAttribute('aria-label',g.name+' 집에 보내기');
+  // 이름표를 누르면 오늘은 집에 간다
+  tag.onclick=()=>{s.bye=Object.assign({},s.bye,{[g.uid]:s.day});save();scene()};
   tag.style.left=Math.max(11,Math.min(89,(x+8)/180*100))+'%';tag.style.top=(y-2)/128*100+'%'})};
 $('nav').addEventListener('click',e=>{if(e.target.closest('[data-p=town]')){visiting=null;townMsg='';townBox();refreshFriends()}});
 setInterval(()=>{if(!document.hidden&&me()&&!$('p-town').hidden)refreshFriends()},60000);
