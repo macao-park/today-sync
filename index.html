@@ -65,6 +65,7 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 .house{display:block;width:100%;border:3px solid var(--ink);margin:6px 0;image-rendering:pixelated}#town .chip.on{background:var(--ink);color:#fff}#town .chip:disabled{opacity:.4}#town .code{display:flex;gap:8px;align-items:center;margin:6px 0}#town .code b{font-size:20px;letter-spacing:2px}#town form{margin:6px 0}#town form input{flex:1;text-transform:uppercase}
 .room{position:relative;margin:6px 0}.room .house{margin:0}.say{position:absolute;bottom:36%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:12px;line-height:18px;white-space:nowrap}.say::after{content:"";position:absolute;left:calc(50% - 4px);bottom:-7px;border:4px solid transparent;border-top-color:var(--ink);border-bottom:0;border-width:6px 4px 0}
 .tagname{position:absolute;transform:translate(-50%,-100%);background:var(--paper);border:2px solid var(--ink);padding:0 5px;font-size:10px;line-height:15px;white-space:nowrap;pointer-events:none}
+.road{display:block;width:100%;border:3px solid var(--ink);margin-bottom:6px;image-rendering:pixelated}#dlg canvas.road{width:100%}#p-rec hr{border:0;border-top:2px dotted #c4c4b6;margin:10px 0}
 #daterow{width:100%;display:flex;gap:8px;align-items:center}#daterow input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:0;background:#fff;padding:6px;color:var(--ink);-webkit-appearance:none;min-height:36px}
 [hidden]{display:none!important}
 </style>
@@ -94,17 +95,18 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <section id="p-pet" hidden><h1>펫 도감</h1><div class="box sub" id="food"></div><div id="dex"><div class="grid" id="pets"></div></div></section>
 <section id="p-bag" hidden><h1>가방</h1><h2>보물</h2><div class="grid" id="treas"></div><h2>랜덤 상자 수집품</h2><div class="grid" id="items"></div></section>
 <section id="p-story" hidden><h1>스토리집</h1><div id="story"></div></section>
-<section id="p-rec" hidden><h1>기록</h1><div class="box"><div id="cal"></div><div class="sub">진한 칸 3개 이상 · 연한 칸 1~2개 · 파란 칸 휴식권</div><div class="sub" id="record"></div></div>
+<section id="p-rec" hidden><h1>기록</h1><div class="box"><canvas id="road" class="road" width="180" height="136" role="img"></canvas><b id="steptext"></b><div class="sub">하루 첫 퀘스트를 끝내면 한 걸음 올라가요. 쉬어도 내려가지 않아요.</div><hr><div id="cal"></div><div class="sub">진한 칸 3개 이상 · 연한 칸 1~2개 · 파란 칸 휴식권</div><div class="sub" id="record"></div></div>
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="town">마을</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=40"></script>
-<script src="more.js?v=40"></script>
-<script src="extra.js?v=40"></script>
-<script src="scene.js?v=40"></script>
-<script src="game.js?v=40"></script>
-<script src="cloud.js?v=40"></script>
-<script src="sync.js?v=40"></script>
-<script src="village.js?v=40"></script>
+<script src="season.js?v=41"></script>
+<script src="more.js?v=41"></script>
+<script src="extra.js?v=41"></script>
+<script src="scene.js?v=41"></script>
+<script src="road.js?v=41"></script>
+<script src="game.js?v=41"></script>
+<script src="cloud.js?v=41"></script>
+<script src="sync.js?v=41"></script>
+<script src="village.js?v=41"></script>
 </body>
 </html>
