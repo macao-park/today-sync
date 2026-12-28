@@ -156,9 +156,9 @@ function render(){
  $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',(p.k?typeLabel(p.k)+' '+(p.need||30):p.hint)+' · 해낸 날 '+petDay()+'일',true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
  // 가방: 누르면 설명
- const info=(key,name,text)=>()=>popup(key,name,text);
- $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,'획득 · 보기',false,info(t.id,t.n,TREAS_INFO[t.id]+'\n\n얻은 조건: '+t.hint+'\n모으는 기념품이라 따로 효과는 없어요.')):tile(t.id,'???',t.t?typeLabel(t.t)+' 50':t.hint,true,info(t.id,'아직 못 찾은 보물',(t.t?typeLabel(t.t)+' 50':t.hint)+'을 채우면 만날 수 있어요.'))));
- $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,'×'+s.items[i]+' · 보기',false,info('i'+i,n,ITEM_INFO[i]+'\n\n랜덤 상자에서 '+s.items[i]+'번 나왔어요.\n모으는 기념품이라 따로 효과는 없어요.')):tile('i'+i,'???','랜덤 상자',true,info('i'+i,'아직 못 찾은 수집품','퀘스트를 끝내면 가끔 랜덤 상자가 와요. 올클리어하면 꼭 하나 받아요.'))));
+ const info=(key,name,text)=>()=>popup(key,name,text,WEAR[key]&&owned(key)?[[worn(key)?'빼기':WEAR[key][1],()=>{toggleWear(key);if(worn(key))queue.unshift({key,title:'꾸미기 완료!',text:'퀘스트 탭 그림에서 확인해 보세요.'})}],['닫기',null]]:undefined);
+ $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,worn(t.id)?'★ 사용 중':'획득 · 보기',false,info(t.id,t.n,TREAS_INFO[t.id]+'\n\n얻은 조건: '+t.hint+'\n아래 버튼으로 꾸미기에 쓸 수 있어요.')):tile(t.id,'???',t.t?typeLabel(t.t)+' 50':t.hint,true,info(t.id,'아직 못 찾은 보물',(t.t?typeLabel(t.t)+' 50':t.hint)+'을 채우면 만날 수 있어요.'))));
+ $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,worn('i'+i)?'★ 사용 중':'×'+s.items[i]+' · 보기',false,info('i'+i,n,ITEM_INFO[i]+'\n\n랜덤 상자에서 '+s.items[i]+'번 나왔어요.\n아래 버튼으로 꾸미기에 쓸 수 있어요.')):tile('i'+i,'???','랜덤 상자',true,info('i'+i,'아직 못 찾은 수집품','퀘스트를 끝내면 가끔 랜덤 상자가 와요. 올클리어하면 꼭 하나 받아요.'))));
 
  const open=new Set([...$('story').querySelectorAll('details[open]')].map(d=>d.dataset.k));
  const entry=(k,title,text)=>{const d=el('details');d.dataset.k=k;d.open=open.has(k);const p=el('p','',text);p.style.whiteSpace='pre-line';d.append(el('summary','',title),p);const n=k[0]==='s'&&s.picks[k.slice(1)];if(n)d.append(el('p','sub','나의 선택: '+n));return d};
