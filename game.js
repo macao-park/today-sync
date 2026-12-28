@@ -92,8 +92,7 @@ function logAdd(title,text){s.log.push({day:dayNo(),title,text})}
 function episode(k){const i=s.season.length;if(i>=DAYS.length||s.epDay===s.day)return;s.epDay=s.day;
  if(i===22)s.route=top1();
  const d=DAYS[i],route=(i>=22&&i<33)||i>=55,key=route?(s.route||typeOf(k)):typeOf(k),v=Object.keys(S).filter(has).map(typeSum);
- let text=d[1]+'\n'+d[2+'bmch'.indexOf(key)];
- if(i===65&&Math.min(...v)>=Math.max(...v)*.7)text=d[1]+'\n'+HIDDEN;
+ const text=storyText(i,key,i===65&&Math.min(...v)>=Math.max(...v)*.7);
  s.season.push({day:dayNo(),k:key,title:d[0],text});
  popup('book',(i+1)+'/66 · '+d[0],text);askPick()}
 function unlock(){
@@ -184,6 +183,8 @@ $('rep').onchange=()=>{$('days').hidden=$('rep').value!=='week';$('daterow').hid
 $('rename').onclick=()=>{const n=prompt('캐릭터 이름 (8자까지)',s.name);if(n===null)return;s.name=[...n.trim()].slice(0,8).join('');save();render()};
 if(s.hist[s.day]==null&&doneToday())s.hist[s.day]=doneToday();
 if(s.last&&s.hist[s.last]==null)s.hist[s.last]=1;
+// 이미 열린 편도 긴 글로
+s.season.forEach((e,i)=>{if(DAYS[i])e.text=storyText(i,e.k,e.text.includes(HIDDEN))});
 rollDay();render();
 if(document.fonts)document.fonts.ready.then(scene);
 if(!s.seen.length){s.seen=['intro'];popup(null,'DAY 1','낡은 단말기가 도착했다. 퀘스트를 완료해 스탯을 올려 보자.',null,'> BOOT ...\n> SIGNAL FOUND_\n> 발신자: 내일의 나');save()}
