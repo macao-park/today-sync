@@ -50,6 +50,8 @@ const TREAS=[
 {id:'g_c',n:'만능 렌치',hint:'민첩 50',t:'c',ok:s=>score('c')>=50},{id:'g_h',n:'마음 수신기',hint:'매력 50',t:'h',ok:s=>score('h')>=50},
 {id:'map',n:'히든 지도',hint:'모든 계열 30',ok:s=>minScore()>=30},
 {id:'crown',n:'리셋의 왕관',hint:'66일 달성',ok:s=>s.count>=66},{id:'egg',n:'전설 펫 알',hint:'30일 연속',ok:s=>s.streak>=30}];
+const TREAS_INFO={g_b:'신으면 발걸음이 반 뼘 가벼워지는 부츠. 운동 가기 싫은 날에 특히 탐나요.',g_m:'암호처럼 보이던 글자가 술술 읽히는 안경. 도수는 없어요.',g_c:'풀린 나사도, 풀린 마음도 살짝 조여 주는 렌치.',g_h:'말하지 않은 "괜찮아?"까지 잡아내는 수신기.',map:'지도에 X 표시가 있는데, 자세히 보면 우리 집 책상이에요.',crown:'66일을 해낸 사람만 쓰는 왕관. 오늘의 나를 다시 시작하게 한 증거예요.',egg:'30일 동안 따뜻하게 품은 알. 안에서 가끔 하품 소리가 나요.'};
+const ITEM_INFO=['먹으면 새우가 1cm 떠올라요. 새우는 아직 모른 척하는 중.','2041년에서 온 양말. 나머지 한 짝은 아직 세탁기 안에 있대요.','게코 머리에 딱 맞는 모자. 쓰면 근엄해 보여요. 3초 정도.','휘어서 국은 못 떠요. 그래도 전설이에요.','유통기한이 아직 14년 남았어요. 먹을지는 선택.','거북이가 켜면 아주 천천히 파티가 시작돼요.','잔량은 늘 100%로 표시돼요. 속마음은 12%.','속에 팥 대신 톱니가 들었어요. 말을 걸면 눈만 깜빡여요.','딱 한 번 하늘을 나는 버스표. 아까워서 못 쓰는 중.','낮에는 그냥 화분. 밤 10시가 되면 "수고했어" 해요.'];
 const ITEMS=['반중력 새우 간식','한 짝뿐인 미래 양말','게코용 초소형 모자','살짝 휜 전설의 숟가락','2041년산 삼각김밥','거북이용 미러볼','절대 안 닳는 척하는 배터리','말 없는 로봇 붕어빵','공중버스 1회 탑승권','밤에만 인사하는 화분'];
 const EVENTS=[
 {t:'전동의자를 탄 미자 할머니가 지나간다. "버스정류장까지 가나? 뒤에 잡아라!"',c:[['냉큼 매달린다','의자가 부스터를 켰다. 정류장을 세 개 지나쳤지만 할머니는 아주 즐거워 보인다.'],['옆에서 같이 뛴다','할머니가 속도를 올렸다. 졌다. 완벽하게 졌다.']]},
@@ -153,8 +155,10 @@ function render(){
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
  $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',(p.k?typeLabel(p.k)+' '+(p.need||30):p.hint)+' · 해낸 날 '+petDay()+'일',true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
- $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,'획득'):tile(t.id,'???',t.t?typeLabel(t.t)+' 50':t.hint,true)));
- $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,'×'+s.items[i]):tile('i'+i,'???','랜덤 상자',true)));
+ // 가방: 누르면 설명
+ const info=(key,name,text)=>()=>popup(key,name,text);
+ $('treas').replaceChildren(...TREAS.map(t=>s.treas.includes(t.id)?tile(t.id,t.n,'획득 · 보기',false,info(t.id,t.n,TREAS_INFO[t.id]+'\n\n얻은 조건: '+t.hint+'\n모으는 기념품이라 따로 효과는 없어요.')):tile(t.id,'???',t.t?typeLabel(t.t)+' 50':t.hint,true,info(t.id,'아직 못 찾은 보물',(t.t?typeLabel(t.t)+' 50':t.hint)+'을 채우면 만날 수 있어요.'))));
+ $('items').replaceChildren(...ITEMS.map((n,i)=>s.items[i]?tile('i'+i,n,'×'+s.items[i]+' · 보기',false,info('i'+i,n,ITEM_INFO[i]+'\n\n랜덤 상자에서 '+s.items[i]+'번 나왔어요.\n모으는 기념품이라 따로 효과는 없어요.')):tile('i'+i,'???','랜덤 상자',true,info('i'+i,'아직 못 찾은 수집품','퀘스트를 끝내면 가끔 랜덤 상자가 와요. 올클리어하면 꼭 하나 받아요.'))));
 
  const open=new Set([...$('story').querySelectorAll('details[open]')].map(d=>d.dataset.k));
  const entry=(k,title,text)=>{const d=el('details');d.dataset.k=k;d.open=open.has(k);const p=el('p','',text);p.style.whiteSpace='pre-line';d.append(el('summary','',title),p);const n=k[0]==='s'&&s.picks[k.slice(1)];if(n)d.append(el('p','sub','나의 선택: '+n));return d};
