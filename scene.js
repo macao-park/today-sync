@@ -176,7 +176,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v23';
+const VERSION='v24';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
 function about(){
@@ -185,12 +185,18 @@ function about(){
 }
 function maker(){const cv=el('canvas');cv.width=44;cv.height=28;const c=cv.getContext('2d');drawMe(c,6,5,false,{style:'bun',hair:0,cloth:'yellow',acc:'glasses'});draw(c,SPR.gecko,25,15);draw(c,[".r.r.","rrrrr",".rrr.","..r.."],28,5);return cv}
 
-/* ---------- 아재개그 ---------- */
+/* ---------- 웃음 한 스푼 ---------- */
 const GAGS=[['왕이 넘어지면?','킹콩'],['오리가 얼면?','언덕'],['자동차를 톡 치면?','카톡'],['소가 계단을 오르면?','소오름'],['딸기가 직장을 잃으면?','딸기시럽'],['반성문을 영어로 하면?','글로벌'],['아몬드가 죽으면?','다이아몬드'],['신발이 화나면?','신발끈'],['세상에서 가장 뜨거운 바다는?','열바다'],['도둑이 제일 싫어하는 아이스크림은?','누가바'],['세상에서 제일 지루한 중학교는?','로딩중'],['고기를 먹으면 따라오는 개는?','이쑤시개'],['엄마가 길을 잃으면?','맘마미아'],['물고기의 반대말은?','불고기'],['개가 사람을 가르치면?','개인지도'],['비가 자기소개를 하면?','나비야'],['깨가 죽으면?','주근깨'],['콩이 바쁘면?','콩비지'],['소나무가 삐지면?','칫솔'],['토끼가 쓰는 빗은?','래빗'],['병아리가 제일 잘 먹는 약은?','삐약'],['추장보다 높은 사람은?','고추장. 그보다 높으면 초고추장'],['세상에서 가장 빠른 닭은?','후다닥'],['먹을수록 덜덜 떨리는 음식은?','추어탕'],['왕에게 공을 던지면?','송구'],['가장 가난한 왕은?','최저임금'],['할아버지가 좋아하는 돈은?','할머니'],['바나나가 웃으면?','바나나킥'],['자가용의 반대말은?','커용'],['아이스크림이 교통사고를 당한 이유는?','차가 와서']];
 const LAUGH=['…풉','(게코가 혼자 빵 터졌다)','미안해요, 참을 수가 없었어요','웃었죠? 방금 웃었죠?','(앵무새가 고개를 저었다)','이건 좀 자신 있었는데'];
+const GAG_MAX=3; /* 하루에 볼 수 있는 개수 */
+const gagUsed=()=>s.gagDay===today()?s.gagN:0;
+const gagFull={key:'gecko',title:'오늘의 웃음은 다 먹었어요',text:'하루 '+GAG_MAX+'스푼까지예요. 내일 새로 채워 둘게요.'};
 function gag(){
- const i=(s.gag||0)%GAGS.length,[q,a]=GAGS[i];s.gag=(s.gag||0)+1;save();
- return {key:'gecko',title:'게코의 아재개그',text:q,choices:[['정답 보기',()=>queue.unshift({key:'gecko',title:a+'!',text:LAUGH[i%LAUGH.length],choices:[['하나 더',()=>queue.unshift(gag())],['닫기',null]]})],['닫기',null]]}
+ if(gagUsed()>=GAG_MAX)return gagFull;
+ const i=(s.gag||0)%GAGS.length,[q,a]=GAGS[i];
+ const reveal=()=>{s.gagN=gagUsed()+1;s.gagDay=today();s.gag=i+1;save();const left=GAG_MAX-s.gagN;
+  queue.unshift({key:'gecko',title:a+'!',text:LAUGH[i%LAUGH.length]+'\n\n'+(left?'오늘 남은 웃음 '+left+'스푼':'오늘의 웃음은 여기까지! 내일 또 만나요.'),choices:left?[['한 스푼 더',()=>queue.unshift(gag())],['닫기',null]]:[['닫기',null]]})};
+ return {key:'gecko',title:'웃음 한 스푼 ('+(gagUsed()+1)+'/'+GAG_MAX+')',text:q,choices:[['정답 보기',reveal],['닫기',null]]}
 }
 function openGag(){queue.push(gag());if($('modal').style.display!=='flex')next()}
 
