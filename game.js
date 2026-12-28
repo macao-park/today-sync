@@ -95,8 +95,8 @@ function episode(k){const i=s.season.length;if(i>=DAYS.length||s.epDay===s.day)r
  const text=storyText(i,key,i===65&&Math.min(...v)>=Math.max(...v)*.7);
  s.season.push({day:dayNo(),k:key,title:d[0],text});
  popup('book',(i+1)+'/66 · '+d[0],text);askPick()}
-// 마구 눌러서 다 열리지 않게: 보상은 하루 8개까지, 펫은 해낸 날 5일마다 하나씩
-const DAY_CAP=8,petDay=()=>1+5*s.pets.length;
+// 마구 눌러서 다 열리지 않게: 보상은 하루 8개까지, 펫은 초반엔 빨리, 뒤로 갈수록 천천히
+const DAY_CAP=8,PET_DAYS=[1,1,3,5,9,14,21,30,42,56],petDay=()=>PET_DAYS[Math.min(s.pets.length,9)];
 const paidToday=()=>s.paid&&s.paid.day===s.day?s.paid.n:s.quests.filter(q=>q.done).length;
 function unlock(){
  levelGift();
