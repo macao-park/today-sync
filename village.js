@@ -42,7 +42,7 @@ function cleanLook(l){l=l||{};const styles=[...STYLES,...STYLES_M].map(x=>x[0]);
 const str=(v,n)=>[...String(v||'')].slice(0,n).join('');
 function cleanProfile(p){p=p||{};const num=v=>Number.isFinite(v)?Math.max(0,Math.min(9999,Math.floor(v))):0;
  const pets=Array.isArray(p.pets)?p.pets.filter(id=>PETS.some(x=>x.id===id)).slice(0,4):[];
- return{name:str(p.name,8)||'이름 없는 모험가',look:cleanLook(p.look),pets,lv:num(p.lv),house:p.house&&typeof p.house==='object'?p.house:{},done:num(p.done),total:num(p.total),day:str(p.day,10)}}
+ return{name:str(p.name,8)||'친구',look:cleanLook(p.look),pets,lv:num(p.lv),house:p.house&&typeof p.house==='object'?p.house:{},done:num(p.done),total:num(p.total),day:str(p.day,10)}}
 // 방 안: 캐릭터가 걸어 다니고 펫이 폴짝, 말풍선은 누르면 다음 말
 const GUEST_TALK=['우리 집에 놀러 왔어?','간식엔 손대지 마…','차 한 잔 할래?','방 좀 치울 걸 그랬나','오늘 퀘스트 했어?','펫 구경하고 가','또 놀러 와!'];
 let roomF=0,roomShift=0;
@@ -157,11 +157,14 @@ addEventListener('synced',async()=>{if(!me()||!window.CLOUD.publish)return;
 addEventListener('cloud-user',()=>{published='';joinedAt=0;visiting=null;townMsg='';townBox();scene()});
 
 /* ---------- 우리 마을: 친구가 놀러 와 있다 ---------- */
+// 이름표는 캔버스 대신 화면 글자로: 다른 버튼과 같은 크기·테두리
 window.drawGuests=(m,f)=>{
- if(!me())return;
- friends().map(x=>guests[x.uid]).filter(Boolean).slice(0,2).forEach((g,i)=>{
+ const list=me()?friends().map(x=>guests[x.uid]).filter(Boolean).slice(0,2):[],stage=$('stage');
+ const tags=stage.querySelectorAll('.tagname');for(let i=list.length;i<tags.length;i++)tags[i].remove();
+ list.forEach((g,i)=>{
   const x=[8,154][i]+(still()?0:[0,1,2,3,3,2,1,0][(f+i*3)%8]),y=80;
   m.fillStyle='rgba(0,0,0,.22)';m.fillRect(x-1,y+18,18,3);drawMe(m,x,y,(f+i*4)%13===12,g.look);
-  m.font='12px G,monospace';m.textAlign='center';const w=Math.ceil(m.measureText(g.name).width)+4,cx=Math.max(w/2+1,Math.min(179-w/2,x+8));m.fillStyle='#20243a';m.fillRect(Math.round(cx-w/2),y-18,w,15);m.fillStyle='#fff';m.fillText(g.name,Math.round(cx),y-6);m.textAlign='start'})};
+  const tag=tags[i]||stage.appendChild(el('span','tagname'));tag.textContent=g.name;
+  tag.style.left=Math.max(11,Math.min(89,(x+8)/180*100))+'%';tag.style.top=(y-2)/128*100+'%'})};
 $('nav').addEventListener('click',e=>{if(e.target.closest('[data-p=town]')){visiting=null;townMsg='';townBox();refreshFriends()}});
 setInterval(()=>{if(!document.hidden&&me()&&!$('p-town').hidden)refreshFriends()},60000);
