@@ -140,7 +140,7 @@ const yday=()=>addDays(s.day,-1);
 function yList(){
  const y=yday();if(y<s.start)return null;
  if(!s.yest||s.yest.date!==y){const wd=new Date(y+'T12:00:00').getDay(),midnight=Date.parse(s.day+'T00:00:00');
-  s.yest={date:y,guess:true,list:s.quests.filter(q=>(q.rep||!q.done)&&(!q.days||q.days.includes(wd))&&q.id<midnight).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:false}))}}
+  s.yest={date:y,guess:true,list:s.quests.filter(q=>(q.rep||!q.done)&&(!q.days||q.days.includes(wd))&&!(q.date>y)&&q.id<midnight).map(q=>({id:q.id,n:q.n,k:q.k,d:xp(q),done:false}))}}
  return s.yest
 }
 function lateToggle(q){
@@ -176,7 +176,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v27';
+const VERSION='v28';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
 function about(){

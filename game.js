@@ -124,11 +124,11 @@ const setDay=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',
 function showForm(q){
  editing=q?q.id:null;const open=q!==false;$('form').hidden=!open;$('open').textContent=open?'닫기':'+ 추가';
  $('name').value=q?q.n:'';fillStats();$('stat').value=q?q.k:s.defs[0].id;$('diff').value=q?xp(q):10;
- $('rep').value=q?(q.days?'week':q.rep?'daily':'none'):'none';$('days').hidden=$('rep').value!=='week';
+ $('rep').value=q?(q.days?'week':q.rep?'daily':'none'):'none';$('days').hidden=$('rep').value!=='week';$('date').value=(q&&q.date)||today();$('daterow').hidden=$('rep').value!=='none';
  $('days').querySelectorAll('.day').forEach(b=>setDay(b,!!(q&&q.days&&q.days.includes(+b.dataset.d))));
  $('save').textContent=q?'저장':'등록';$('name').placeholder=HINTS[hintNo++%HINTS.length];$('reco').hidden=!!q;$('formtitle').hidden=!q
 }
-function qName(q){const t=el('span','t',q.n+(q.rep&&!q.days?' ↻':''));if(q.days)t.append(el('span','days',repLabel(q).trim()));return t}
+function qName(q){const t=el('span','t',q.n+(q.rep&&!q.days?' ↻':''));if(q.days)t.append(el('span','days',repLabel(q).trim()));if(q.date)t.append(el('span','days',md(q.date)+(q.date>s.day?' 예정':q.date<s.day?' 지남':' 오늘')));return t}
 function editBtn(q){const b=el('button','del','✎');b.setAttribute('aria-label',q.n+' 수정');b.onclick=()=>{showForm(q);$('form').scrollIntoView({block:'center'})};return b}
 function tile(key,name,desc,locked,onclick){const t=el(onclick?'button':'div','tile'+(locked?' lock':''));if(key)t.append(icon(key,locked));t.append(el('div','',name),el('div','sub',desc));if(onclick)t.onclick=onclick;return t}
 function render(){
@@ -140,8 +140,8 @@ function render(){
  flameLine();bossBox();lateBox();wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
  const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');p.append(el('span','cur',q.done?'★':'▶'),qName(q),tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
- const later=s.quests.filter(q=>!due(q));
- if(later.length){const d=el('details','later');d.append(el('summary','sub','다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(qName(q),editBtn(q),x);return r}));$('quests').append(d)}
+ const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+ if(later.length){const d=el('details','later');d.append(el('summary','sub','예정·다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(qName(q),editBtn(q),x);return r}));$('quests').append(d)}
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
  $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.k?typeLabel(p.k)+' '+(p.need||30):p.hint,true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
@@ -168,8 +168,10 @@ $('bkgo').onclick=()=>{let x;try{x=JSON.parse($('bktext').value.trim())}catch(e)
 $('open').onclick=()=>{const opening=$('form').hidden;showForm(opening?null:false);if(opening)$('name').focus()};
 $('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(!n)return;rollDay();const mode=$('rep').value,days=[...$('days').querySelectorAll('.on')].map(b=>+b.dataset.d);
  if(mode==='week'&&!days.length){popup('bang','요일을 골라 주세요','반복할 요일을 하나 이상 눌러 주세요.');return}
- const data={n,k:$('stat').value,rep:mode!=='none',d:+$('diff').value,days:mode==='week'?days:undefined},q=s.quests.find(x=>x.id===editing);
+ const data={n,k:$('stat').value,rep:mode!=='none',d:+$('diff').value,days:mode==='week'?days:undefined},day=$('date').value,q=s.quests.find(x=>x.id===editing);
  if(editing&&!q){showForm(false);return}
+ data.date=mode==='none'&&day&&(day!==today()||(q&&q.date))?day:undefined;
+ if(q&&q.done&&data.date>s.day){popup('bang','날짜를 확인해 주세요','이미 완료한 퀘스트는 미래 날짜로 옮길 수 없어요. 먼저 체크를 풀어 주세요.');return}
  if(q){if(q.done){const food=v=>v>=20?2:1;s.stats[q.k]=Math.max(0,s.stats[q.k]-xp(q));s.stats[data.k]+=data.d;s.food+=food(data.d)-food(xp(q))}Object.assign(q,data);unlock();showForm(false)}
  else{s.quests.push({id:Date.now(),...data});showForm(null)}
  save();render()};
@@ -186,7 +188,7 @@ $('statbtn').onclick=()=>{draft=draft?null:s.defs.map(d=>({...d}));picking=-1;st
 fillStats();
 $('reload').onclick=()=>{save();location.replace(location.pathname+'?t='+Date.now())};
 [1,2,3,4,5,6,0].forEach(d=>{const b=el('button','day',WD[d]);b.type='button';b.dataset.d=d;b.setAttribute('aria-pressed','false');b.onclick=()=>b.setAttribute('aria-pressed',b.classList.toggle('on'));$('days').append(b)});
-$('rep').onchange=()=>{$('days').hidden=$('rep').value!=='week'};
+$('rep').onchange=()=>{$('days').hidden=$('rep').value!=='week';$('daterow').hidden=$('rep').value!=='none'};
 $('rename').onclick=()=>{const n=prompt('캐릭터 이름 (8자까지)',s.name);if(n===null)return;s.name=[...n.trim()].slice(0,8).join('');save();render()};
 if(s.hist[s.day]==null&&doneToday())s.hist[s.day]=doneToday();
 if(s.last&&s.hist[s.last]==null)s.hist[s.last]=1;

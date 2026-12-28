@@ -60,6 +60,7 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 #story .shead{display:flex;gap:10px;align-items:center}#story .shead canvas{width:32px;flex:none}#story .shead.off{color:var(--sub)}#story .bar{margin-top:6px}
 #story details{border-top:2px dotted #c4c4b6;margin-top:6px;padding-top:6px}#story summary{list-style:none;cursor:pointer;font-weight:700}#story summary::-webkit-details-marker{display:none}#story summary::before{content:"▶ "}#story details[open] summary::before{content:"▼ "}#story details p{margin:6px 0 2px;line-height:1.7}
 #dlg{position:relative}#dlg button.xbtn{position:absolute;top:6px;right:8px;width:36px;height:36px;padding:0;text-align:center;font-size:16px}#dlg button.xbtn::before{content:none}
+#daterow{width:100%;display:flex;gap:8px;align-items:center}#daterow input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:0;background:#fff;padding:6px;color:var(--ink);-webkit-appearance:none;min-height:36px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -73,7 +74,7 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 <div class="box row help" id="chal" role="button" tabindex="0"></div>
 <div class="box row help" id="boss" role="button" tabindex="0"></div>
 <div class="head"><b>오늘의 퀘스트</b><button id="open">+ 추가</button></div>
-<div class="box" id="form" hidden><form id="add"><b id="formtitle" style="width:100%" hidden>퀘스트 수정</b><input id="name" placeholder="가벼운 할 일부터 적어보세요" maxlength="60" autocomplete="off"><button class="pri" id="save">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><select id="rep" aria-label="반복" style="flex-basis:100%"><option value="none">반복 안 함</option><option value="daily">매일 반복</option><option value="week">요일 선택 반복</option></select><div id="days" hidden></div></form><div id="reco"></div></div>
+<div class="box" id="form" hidden><form id="add"><b id="formtitle" style="width:100%" hidden>퀘스트 수정</b><input id="name" placeholder="가벼운 할 일부터 적어보세요" maxlength="60" autocomplete="off"><button class="pri" id="save">등록</button><div style="display:flex;gap:6px;width:100%"><select id="stat" aria-label="스탯"></select><select id="diff" aria-label="난이도"><option value="5">쉬움 +5</option><option value="10" selected>보통 +10</option><option value="20">어려움 +20</option></select></div><select id="rep" aria-label="반복" style="flex-basis:100%"><option value="none">반복 안 함</option><option value="daily">매일 반복</option><option value="week">요일 선택 반복</option></select><div id="days" hidden></div><label id="daterow" class="sub">날짜 <input type="date" id="date"></label></form><div id="reco"></div></div>
 <div class="box" id="quests"></div>
 <div class="box" id="late" hidden></div>
 <div style="display:flex;gap:6px;margin-bottom:6px"><button class="bk" id="backup">기록 백업</button><button class="bk" id="restore">불러오기</button></div>
@@ -87,9 +88,9 @@ textarea{width:100%;font:16px ui-monospace,monospace;border:2px solid var(--ink)
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="pet">도감</button><button data-p="bag">가방</button><button data-p="story">스토리</button><button data-p="rec">기록</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="season.js?v=27"></script>
-<script src="extra.js?v=27"></script>
-<script src="scene.js?v=27"></script>
-<script src="game.js?v=27"></script>
+<script src="season.js?v=28"></script>
+<script src="extra.js?v=28"></script>
+<script src="scene.js?v=28"></script>
+<script src="game.js?v=28"></script>
 </body>
 </html>
