@@ -69,8 +69,7 @@ function flameCells(from,size){
 function weekFire(){
  const r=roadState(),from=7*r.w+1,n=Math.min(66,s.count||0),left=from+r.size-1-n,cells=el('div','fweek');
  cells.append(...flameCells(from,r.size));
- $('weekfire').replaceChildren(el('b','',(r.w+1)+'주차 불꽃'),el('span','sub',left>0?' · '+left+'칸 남았어요':' · 완주!'),cells,
-  el('div','sub',s.last===s.day?'오늘의 불꽃이 켜졌어요':'퀘스트 1개면 다음 칸에 불이 켜져요'))
+ $('weekfire').replaceChildren(el('b','',(r.w+1)+'주차 불꽃'),el('span','sub',s.last===s.day?(left>0?' · '+left+'칸 남았어요':' · 완주!'):' · 퀘스트 1개면 불이 켜져요'),cells)
 }
 function calendar(){
  $('cal').replaceChildren(...flameCells(1,66));
