@@ -159,6 +159,7 @@ function render(){
 const showBk=(msg,text,restoring)=>{$('bkbox').hidden=false;$('bkmsg').textContent=msg;$('bktext').value=text;$('bktext').readOnly=!restoring;$('bkgo').hidden=!restoring;$('bkbox').scrollIntoView({block:'center'})};
 $('backup').onclick=()=>{const code=JSON.stringify(s);showBk('아래 글을 전부 선택해 복사한 뒤 메모 앱에 보관하세요.',code,false);
  if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>{$('bkmsg').textContent='복사했어요. 메모 앱에 붙여넣어 보관하세요.'},()=>{})};
+$('bkclose').onclick=()=>{$('bkbox').hidden=true;$('bktext').value=''};
 $('restore').onclick=()=>showBk('보관한 백업 코드를 붙여넣으세요.','',true);
 $('bkgo').onclick=()=>{let x;try{x=JSON.parse($('bktext').value.trim())}catch(e){}
  if(!x||!x.stats||!Object.values(x.stats).every(Number.isFinite)||!Array.isArray(x.quests)){$('bkmsg').textContent='백업 코드가 아니거나 일부가 빠졌어요. 전체를 다시 붙여넣어 주세요.';return}
