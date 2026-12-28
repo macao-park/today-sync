@@ -149,9 +149,10 @@ function render(){
 
  const open=new Set([...$('story').querySelectorAll('details[open]')].map(d=>d.dataset.k));
  const entry=(k,title,text)=>{const d=el('details');d.dataset.k=k;d.open=open.has(k);const p=el('p','',text);p.style.whiteSpace='pre-line';d.append(el('summary','',title),p);const n=k[0]==='s'&&s.picks[k.slice(1)];if(n)d.append(el('p','sub','나의 선택: '+n));return d};
- const main=el('div','term');main.append(el('div','','> SEASON 1 · '+s.season.length+'/66_'),el('div','sub','하루 첫 퀘스트를 끝내면 한 편씩 열려요.'));
- CHAPTERS.forEach(([name,a,b])=>{const done=s.season.slice(a-1,b);main.append(el('div','',(done.length?'■ ':'□ ')+(done.length?name:'???')+'  '+done.length+'/'+(b-a+1)));done.forEach((e,i)=>main.append(entry('s'+(a+i),(a+i)+'. '+e.title,e.text)))});
- const logs=el('div','term');logs.append(el('div','','> 만남과 돌발 기록 '+s.log.length+'편_'),...s.log.map((e,i)=>entry('l'+i,'DAY '+e.day+' · '+e.title,e.text)).reverse());
+ const head=(key,title,sub,locked)=>{const r=el('div','shead'+(locked?' off':'')),t=el('div');t.append(el('b','',title),el('div','sub',sub));r.append(icon(key,locked),t);return r};
+ const main=el('div');const top=el('div','box');top.append(head('book','시즌 1 · '+s.season.length+'/66','하루 첫 퀘스트를 끝내면 한 편씩 열려요.'),(()=>{const bar=el('div','bar'),f=el('i');f.style.width=s.season.length/66*100+'%';f.style.background='var(--red)';bar.append(f);return bar})());main.append(top);
+ CHAPTERS.forEach(([name,a,b],n)=>{const done=s.season.slice(a-1,b),box=el('div','box');box.append(head('book',done.length?name:(n+1)+'장 · ???',done.length+'/'+(b-a+1)+'편',!done.length));done.forEach((e,i)=>box.append(entry('s'+(a+i),(a+i)+'. '+e.title,e.text)));main.append(box)});
+ const logs=el('div','box');logs.append(head('bang','만남과 돌발 기록',s.log.length+'편'),...s.log.map((e,i)=>entry('l'+i,'DAY '+e.day+' · '+e.title,e.text)).reverse());
  $('story').replaceChildren(main,logs);
  scene();
 }
