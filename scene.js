@@ -136,40 +136,6 @@ function words(){const now=new Date(),h=now.getHours(),n=dayNo()+talkShift,
  if(mo||(h+n)%2===0)return SILLY[(h+n*5)%SILLY.length];
  return list[(h+n)%list.length]}
 
-/* ---------- 두 개의 방: 1일차의 나 vs 오늘의 나 ---------- */
-// [필요한 '해낸 날', 달라지는 점]
-const ROOMS=[[0,'커튼 닫힌 어두운 방'],[1,'커튼이 열렸어요'],[7,'바닥이 치워지고 침대가 정돈됐어요'],[21,'화분이 생겼어요'],[40,'책장과 스탠드가 들어왔어요'],[66,'노을 드는 완성된 방']];
-const roomStage=()=>ROOMS.reduce((a,[need],i)=>(s.count||0)>=need?i:a,0);
-function drawRoom(cv,stage){cv.width=72;cv.height=92;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
- const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
- R(stage>=5?'#f6dcb0':stage?'#dfe8ea':'#59618a',0,0,72,64);R(stage?'#c99b6c':'#4a4560',0,64,72,28);
- // 창문과 커튼
- R('#20243a',24,8,30,26);R(stage>=5?'#f2a541':stage?'#9fd4f5':'#2b3157',26,10,26,22);
- if(stage>=5){R('#ffe27a',34,22,10,10);R('#e8573f',26,28,26,4)}else if(stage){R('#fff',30,14,9,3);R('#fff',42,19,7,3)}
- if(stage){R('#c8463c',20,7,6,29);R('#c8463c',52,7,6,29)}else{R('#3a3f66',26,10,12,22);R('#33385c',40,10,12,22)}
- // 침대
- R('#7a5a44',0,56,22,16);if(stage>=2){R('#8fb4ee',0,54,22,10);R('#fff',2,50,9,5)}else{R('#6d7290',0,55,23,9);R('#8a8fa8',5,52,9,5);R('#8a8fa8',14,60,12,7)}
- // 어질러진 바닥
- if(stage<2)[[8,80,9,4,'#8a8fa8'],[50,76,8,6,'#d8d8d0'],[58,84,10,3,'#7d5a9a'],[24,86,6,4,'#d8d8d0'],[46,85,4,4,'#c8463c']].forEach(([x,y,w,h,k])=>R(k,x,y,w,h));
- else R('#e8b98a',16,76,40,12);
- if(stage>=3){R('#2f7d46',60,44,8,10);R('#4caf50',58,48,12,6);R('#4caf50',62,40,4,6);R('#b5653a',60,54,8,9)}
- if(stage>=4){R('#7a5a44',2,12,16,30);[14,24,34].forEach(y=>{['#c8463c','#3f6fb5','#e0a53a','#4caf50'].forEach((k,i)=>R(k,4+i*3,y,2,7))});R('#20243a',68,26,1,20);R('#ffe27a',65,22,7,6)}
- if(stage>=5){R('#20243a',59,8,10,12);R('#ffe27a',61,10,6,6);R('#e0a53a',63,16,2,3);[[8,6],[66,36],[18,48],[55,58]].forEach(([x,y])=>{R('#fff',x,y-2,1,5);R('#fff',x-2,y,5,1)})}
- // 캐릭터: 처음엔 처진 어깨와 다크서클
- const tired=!stage;c.save();c.translate(20,tired?46:42);c.scale(2,2);drawMe(c,0,0,tired);c.restore();
- if(tired){R('#7d5a9a',30,64,4,2);R('#7d5a9a',38,64,4,2);R('#20243a',28,44,2,4);R('#20243a',42,43,2,5);R('#fff',54,42,6,1);R('#fff',56,44,2,1);R('#fff',54,46,6,1);
-  c.fillStyle='rgba(20,28,70,.28)';c.fillRect(0,0,72,92)}
- else if(team().length)drawPet(c,team()[0],52,72,0);
- c.strokeStyle='#20243a';c.lineWidth=2;c.strokeRect(1,1,70,90)}
-function doors(){const d=el('div','doors'),now=roomStage();
- [['1일차의 나',0],[now?'오늘의 나 · '+s.count+'일 해냄':'오늘의 나',now]].forEach(([label,st])=>{const f=el('figure'),cv=el('canvas');drawRoom(cv,st);cv.setAttribute('role','img');cv.setAttribute('aria-label',label+', '+ROOMS[st][1]);f.append(cv,el('figcaption','',label));d.append(f)});
- return d}
-function roomBox(){
- const now=roomStage(),next=ROOMS[now+1];
- $('rooms').replaceChildren(el('b','','두 개의 방'),doors(),el('div','sub',next?'하루에 퀘스트 하나. '+(next[0]-(s.count||0))+'일 더 해내면 방이 또 달라져요.':'66일을 해냈어요. 완성!'));
- if(now>(s.room||0)){s.room=now;save();popup('doors','방이 달라졌어요!',ROOMS[now][1]+'.')}
-}
-
 /* ---------- 꾸미기 패널 ---------- */
 let dressing=false;
 function wardrobe(){
@@ -196,7 +162,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v35';
+const VERSION='v36';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function helpBoss(){popup('bang','주간 보스는 뭐예요?','이번 주에 물리칠 상대예요. 퀘스트 1개를 끝낼 때마다 데미지 1.\n\n15번 공격해 물리치면 휴식권 1장과 랜덤 상자를 받아요.\n\n월요일마다 새 보스가 나타나요. 못 잡아도 벌칙은 없어요.')}
 function about(){

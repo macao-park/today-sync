@@ -141,6 +141,43 @@ function celebrate(){ /* 전체 화면 축하: 불꽃놀이 · 색종이 · 점�
  setTimeout(close,7000)
 }
 
+/* 하루 게이지: 오늘 해낸 만큼 칸이 차오른다 */
+let gaugeSeen=null;
+function gaugeBox(){
+ const list=todays(),done=list.filter(q=>q.done),box=$('gauge');box.hidden=!list.length;if(box.hidden)return;
+ const cells=el('div','cells');
+ list.forEach((_,i)=>{const q=done[i],c=el('i',q?'full'+(gaugeSeen!==null&&i>=gaugeSeen?' new':''):'');if(q)c.style.background=COL[typeOf(q.k)];cells.append(c)});
+ gaugeSeen=done.length;
+ const pct=Math.round(done.length/list.length*100),word=pct===100?'꽉 찼다!':pct>=50?'절반 넘었어요':pct?'차오르는 중':'첫 칸을 채워 볼까요?';
+ box.replaceChildren(el('b','','오늘 게이지 '+pct+'%'),el('span','sub',' · '+word),cells)
+}
+/* 퀘스트 하나 끝낼 때마다: 나이트 조명 + 점프. 눌러도 아래 화면이 그대로 눌린다.
+   조명 색은 1초에 3번 이하로만 바꾼다(눈부심·광과민 배려). */
+const YELL=['나이스!','해냈다!','오예!','찢었다!','멋짐 폭발!','이게 바로 나!'];
+function party(q){
+ const old=$('flash');if(old)old.remove();
+ const cv=el('canvas');cv.id='flash';const W=Math.max(146,Math.round(320*innerWidth/innerHeight)),M=W/2;cv.width=W;cv.height=320;cv.setAttribute('aria-hidden','true');document.body.append(cv);
+ const c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,
+  BG=['rgba(120,40,190,.78)','rgba(20,110,200,.78)','rgba(200,40,120,.78)','rgba(20,140,120,.78)'],col=['#ff6b6b','#ffd27a','#8ff0c0','#8fd6e8','#f4a7b9','#c9a0ff'],
+  list=todays(),done=list.filter(x=>x.done).length,yell=YELL[Math.floor(Math.random()*YELL.length)],pet=team()[0],start=Math.floor(Math.random()*4);
+ let t=0,timer;
+ const frame=()=>{const beat=Math.floor(t/6);c.clearRect(0,0,W,320);c.fillStyle=BG[(start+beat)%4];c.fillRect(0,0,W,320);
+  // 천장에서 쏘는 조명
+  [W*.1,M,W*.9].forEach((x,i)=>{c.fillStyle=col[(beat+i*2)%6];c.globalAlpha=.35;c.beginPath();c.moveTo(x,0);const sway=Math.sin(t/7+i*2)*55;c.lineTo(x+sway-26,320);c.lineTo(x+sway+26,320);c.fill();c.globalAlpha=1});
+  for(let i=0;i<50;i++){c.fillStyle=col[i%6];c.fillRect((i*47+Math.round(Math.sin((t+i)/4)*4))%W,(i*61+t*(3+i%3))%320,3,(t+i)%6<3?5:2)}
+  const jump=still?0:Math.round(Math.abs(Math.sin(t/2.6))*22);
+  c.save();c.translate(M-32,150-jump);c.scale(4,4);drawMe(c,0,0);c.restore();
+  if(pet)drawPet(c,pet,M+36,218-(still?0:Math.round(Math.abs(Math.sin(t/2.6+1.5))*14)),0);
+  c.textAlign='center';c.lineWidth=4;c.strokeStyle='#10142a';
+  const text=(s2,y,size,f)=>{c.font='700 '+size+'px G,monospace';c.strokeText(s2,M,y);c.fillStyle=f;c.fillText(s2,M,y)};
+  text(yell,70,22,'#ffe27a');text(statName(q.k)+' +'+xp(q),98,16,'#fff');
+  const w=Math.min(20,Math.floor(140/list.length)),x0=M-w*list.length/2;
+  for(let i=0;i<list.length;i++){c.fillStyle='#10142a';c.fillRect(x0+i*w,254,w-2,16);const lit=i<done-1||(i===done-1&&(t>6||still));c.fillStyle=lit?col[(i+1)%6]:'#ffffff55';c.fillRect(x0+i*w+2,256,w-6,12)}
+  text('오늘 '+done+' / '+list.length,290,14,'#fff');t++};
+ if(still){t=12;frame()}else{frame();timer=setInterval(frame,60)}
+ setTimeout(()=>{clearInterval(timer);cv.remove()},1600)
+}
+
 /* 내 스탯: 2~8개, 각 스탯은 4계열(b 힘·m 지능·c 민첩·h 매력) 중 하나 */
 const statDef=id=>s.defs.find(d=>d.id===id)||s.defs[0];
 const typeOf=id=>statDef(id).t;
