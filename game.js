@@ -154,7 +154,7 @@ function render(){
  const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
  if(later.length){const d=el('details','later');d.append(el('summary','sub','예정·다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(qName(q),editBtn(q),x);return r}));$('quests').append(d)}
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
- seasonTease();seasonBox();seasonBag();
+ seasonBox();seasonBag();
  $('pets').replaceChildren(...PETS.map((p,i)=>{if(p.season&&!s.pets.includes(p.id)&&s.day>SEASON.sheepTo)return '';const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.season?p.hint+' (1/31까지)':(p.k?typeLabel(p.k)+' '+(p.need||30):p.hint)+' · 해낸 날 '+petDay()+'일',true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}).filter(Boolean));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
  // 가방: 누르면 설명
@@ -179,7 +179,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollDay()
 $('share').onclick=shareCard;
 $('gag').onclick=openGag;
 s.lv=s.lv||level();
-$('chal').onclick=helpFlame;$('tease').onclick=()=>$('season').scrollIntoView({block:'center',behavior:'smooth'});$('weekfire').onclick=()=>document.querySelector('#nav [data-p=rec]').click();
+$('chal').onclick=helpFlame;$('weekfire').onclick=()=>document.querySelector('#nav [data-p=rec]').click();
 $('about').prepend(maker());$('about').onclick=about;
 $('dress').onclick=()=>{dressing=!dressing;wardrobe();if(dressing)$('wardrobe').scrollIntoView({block:'nearest'})};
 $('bubble').onclick=$('map').onclick=()=>{talkShift++;scene()};

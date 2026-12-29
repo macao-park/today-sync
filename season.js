@@ -40,7 +40,7 @@ function snowman(c,f){
 function seasonBox(){
  const box=$('season');if(!box)return;
  const early=s.day<SEASON.from,over=s.day>SEASON.to;box.hidden=over;if(over)return;
- if(early){box.replaceChildren(el('b','','❄ 겨울 시즌 예고'),el('div','sub','1월 1일에 열려요. 눈사람 만들기, 새해 붉은 양, 새해 카드, 얼음낚시'));return}
+ if(early){box.replaceChildren(el('b','','겨울 시즌 예고'),el('div','sub','1월 1일에 열려요. 눈사람 만들기, 새해 붉은 양, 새해 카드, 얼음낚시'));return}
  const w=W(),next=SNOW.find(v=>w.f<v[0]),left=Math.round((Date.parse(SEASON.to)-Date.parse(s.day))/864e5);
  const cv=el('canvas');cv.width=32;cv.height=34;cv.className='snowman';cv.setAttribute('role','img');cv.setAttribute('aria-label','눈송이 '+w.f+'개로 만든 눈사람');snowman(cv.getContext('2d'),w.f);
  const t=el('div','winfo');
@@ -50,7 +50,7 @@ function seasonBox(){
  else if(s.day<=SEASON.sheepTo)t.append(el('div','sub','붉은 양까지 '+w.days.length+'/'+SEASON.sheepDays+'일 (1/31까지)'));
  const b=el('button','chip',w.tickets?'얼음낚시 ('+w.tickets+'번)':'올클리어하면 낚시 1번');b.type='button';b.disabled=!w.tickets;b.prepend(icon('f0'));b.onclick=goFish;
  const row=el('div','wrow');row.append(cv,t);
- box.replaceChildren(el('b','','❄ 겨울 시즌'),el('span','sub',left?' · '+left+'일 남음':' · 오늘까지'),row,b)
+ box.replaceChildren(el('b','','겨울 시즌 퀘스트'),el('span','sub',(left?' · '+left+'일 남음':' · 오늘까지')+' (1/31까지)'),el('div','sub','퀘스트 1개를 끝낼 때마다 눈송이 1개'),row,b)
 }
 // 보관함: 낚은 것과 받은 새해 카드
 function seasonBag(){
@@ -61,16 +61,4 @@ function seasonBag(){
  const list=el('div','box');list.append(el('b','','받은 새해 카드 '+cards.length+'장'));
  cards.forEach(c=>list.append(el('div','sub',c.name+': '+c.text)));
  box.replaceChildren(el('h2','','겨울 수집품 26-27'),g,list)
-}
-// 메인 맨 위 한 줄 알림: 누르면 시즌 칸으로
-function seasonTease(){
- const b=$('tease');if(!b)return;b.hidden=s.day>SEASON.to;if(b.hidden)return;
- const early=s.day<SEASON.from,w=W(),next=SNOW.find(v=>w.f<v[0]),days=Math.round((Date.parse(SEASON.from)-Date.parse(s.day))/864e5);
- const part=(key,text)=>{const d=el('span','tpart');d.append(icon(key),el('span','',text));return d};
- const sheep=s.pets.includes('sheep')?'만남!':s.day>SEASON.sheepTo?'':early?'붉은 양':'붉은 양 '+w.days.length+'/'+SEASON.sheepDays;
- const row=el('span','trow');
- row.append(part('w_man',early?'눈사람 만들기':next?'눈사람 '+w.f+'/'+next[0]:'눈사람 완성'));
- if(sheep)row.append(part('sheep',sheep));
- row.append(part('f0',early||!w.tickets?'얼음낚시':'낚시 '+w.tickets+'번'));
- b.replaceChildren(el('b','',early?'시즌 퀘스트 D-'+days:'시즌 퀘스트 진행 중 · 1/31까지'),row);
 }
