@@ -72,12 +72,14 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 #daterow{width:100%;display:flex;gap:8px;align-items:center}#daterow input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:0;background:#fff;padding:6px;color:var(--ink);-webkit-appearance:none;min-height:36px}
 [hidden]{display:none!important}
 .wrow{display:flex;gap:10px;align-items:center;margin:6px 0}.snowman{width:96px;height:102px;image-rendering:pixelated;flex:none}.winfo{flex:1;min-width:0}
+#tease{display:block;width:100%;text-align:center;font:inherit;color:inherit;padding:6px}.trow{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.tpart{display:flex;align-items:center;gap:4px;font-size:12px}#tease canvas,.chip canvas{width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:2px}
 </style>
 </head>
 <body>
 <div id="splash"><canvas id="splashme" width="24" height="28"></canvas><strong>오늘의 동기화</strong><div class="load"><i></i></div><div class="sub" id="splashtext">불러오는 중</div></div>
 <section id="p-today">
 <div class="box" id="weekfire" role="button" tabindex="0" aria-label="이번 주 불꽃, 누르면 기록으로"></div>
+<button class="box" id="tease"></button>
 <div id="stage"><canvas id="map" width="180" height="128" role="img" aria-label="마을에 서 있는 내 캐릭터와 펫"></canvas><span id="daychip"></span><button id="reload" aria-label="최신 버전으로 새로고침">↻</button><button id="bubble" aria-label="캐릭터의 말"></button><button id="dress">꾸미기</button><button id="gag">웃음 한 스푼</button></div>
 <div class="box" id="wardrobe" hidden></div>
 <div class="head" id="qhead"><b>오늘의 퀘스트</b><button id="open">+ 추가</button></div>
@@ -104,16 +106,16 @@ nav button{flex:1;max-width:120px;height:40px;color:var(--sub)}nav button.on{col
 <button class="bk" id="share" style="width:100%;margin-bottom:8px">자랑 카드 만들기</button><div class="box" id="cardbox" hidden><img id="cardimg" alt="내 캐릭터 자랑 카드" style="width:100%"><div class="sub">이미지를 길게 눌러 저장할 수 있어요.</div><button class="pri" id="cardgo">공유하기</button></div></section>
 <nav id="nav"><button data-p="today" class="on">퀘스트</button><button data-p="rec">기록</button><button data-p="town">마을</button><button data-p="pet">보관함</button></nav>
 <div id="modal"><div id="dlg"></div></div>
-<script src="extra.js?v=60"></script>
-<script src="scene.js?v=60"></script>
-<script src="road.js?v=60"></script>
-<script src="history.js?v=60"></script>
-<script src="wear.js?v=60"></script>
-<script src="evo.js?v=60"></script>
-<script src="season.js?v=60"></script>
-<script src="game.js?v=60"></script>
-<script src="cloud.js?v=60"></script>
-<script src="sync.js?v=60"></script>
-<script src="village.js?v=60"></script>
+<script src="extra.js?v=61"></script>
+<script src="scene.js?v=61"></script>
+<script src="road.js?v=61"></script>
+<script src="history.js?v=61"></script>
+<script src="wear.js?v=61"></script>
+<script src="evo.js?v=61"></script>
+<script src="season.js?v=61"></script>
+<script src="game.js?v=61"></script>
+<script src="cloud.js?v=61"></script>
+<script src="sync.js?v=61"></script>
+<script src="village.js?v=61"></script>
 </body>
 </html>

@@ -110,7 +110,7 @@ function visitView(){
  d.append(sent('cheer')?el('div','sub','오늘 도장은 이미 보냈어요. 내일 다시 쓸 수 있어요.'):cform);
  if(seasonOn()){d.append(el('div','sub','새해 카드 (친구마다 시즌에 한 번) · 위 칸에 쓴 글이 있으면 그 글로 보내요'));
   if((s.sent||{})[uid+'card'])d.append(el('div','sub','새해 카드를 이미 보냈어요.'));
-  else CARDS.forEach((text,i)=>d.append(btn('💌 '+text,()=>send(uid,'card',i,cheerDraft.trim()||undefined))))}
+  else CARDS.forEach((text,i)=>d.append(btn(text,()=>send(uid,'card',i,cheerDraft.trim()||undefined))))}
  const steal=btn(sent('steal')?'오늘은 이미 서리했어요':'간식 1개 서리하기',()=>send(uid,'steal',0));steal.disabled=sent('steal');
  d.append(el('div','sub','장난'),steal,el('div'),btn('← 우리 집으로',()=>{visiting=null;townMsg='';townBox()}),btn('친구 삭제',()=>{if(!confirm(g.name+'님을 친구에서 삭제할까요?'))return;s.friends=friends().filter(x=>x.uid!==uid);delete guests[uid];keepGuests();visiting=null;change()}));
  if(townMsg)d.append(el('div','sub',townMsg));
