@@ -125,9 +125,9 @@ function scene(){
  const slots=[-26,22,-48,44];
  team().forEach((id,i)=>{const px=82+dx+slots[i],hop=still()?0:((f+i*2)%6===0?3:(f+i)%2);R(px+2,118,petW(id)-4,2,'rgba(0,0,0,.2)');drawPet(m,id,px,119-sprOf(id).length-hop,f+i);drawHat(m,id,px,119-sprOf(id).length-hop)});
   if(isWinter()&&bgKey()==='sea')snowfall(R);
- {// 해낸 날 / 66: 전체에서 얼마나 왔는지
-  const n=Math.min(66,s.count||0),chip=$('daychip'),bar=el('i'),fill=el('em');fill.style.width=n/66*100+'%';bar.append(fill);
-  chip.replaceChildren('DAY '+n+'/66'+(n>=66?' 완주':''),bar);chip.setAttribute('aria-label','66일 중 '+n+'일 해냄')}
+ {// 지금 채우는 일차(불꽃 칸 번호와 같다). 막대는 해낸 날만큼
+  const done=Math.min(66,s.count||0),n=Math.min(66,done+(s.last===s.day?0:1)),chip=$('daychip'),bar=el('i'),fill=el('em');fill.style.width=done/66*100+'%';bar.append(fill);
+  chip.replaceChildren('DAY '+n+'/66'+(done>=66?' 완주':''),bar);chip.setAttribute('aria-label','66일 중 '+n+'일차, '+done+'일 해냄')}
  $('bubble').textContent=words();$('bubble').style.bottom=on('crown')||on('g_h')?'36%':'';$('bubble').style.left=Math.max(30,Math.min(70,(x+8)/180*100))+'%'
 }
 setInterval(()=>{if(document.hidden||$('p-today').hidden)return;frameNo++;scene()},450);
@@ -189,7 +189,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v64';
+const VERSION='v65';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function about(){
  popup(null,'안녕, 마카오박이에요','거창한 목표보다 오늘의 작은 일 하나가 하루를 바꾼다고 믿어요.\n\n물 한 잔, 설거지 한 번, 짧은 산책. 그런 소소한 행복을 차곡차곡 모으면 어느새 펫도 자라고 나도 자라 있을 거예요.\n\n하루쯤 쉬어도 괜찮아요. 불씨는 남아 있으니까요.\n오늘도 당신의 모험을 응원해요.\n\n'+VERSION);
