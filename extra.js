@@ -50,7 +50,7 @@ function openPet(p){
 }
 function feed(p){
  if(s.food<1)return;const before=stage(p.id);s.food--;s.fed[p.id]=(s.fed[p.id]||0)+1;
- if(stage(p.id)>before){const big=stage(p.id)===2,t=p.n+(big?' 진화!':' 성장!');logAdd(t,big?EVOLVED[p.id][0]+'(으)로 진화했다. 날개와 왕관이 생겼고 선물을 물고 왔다.':'조금 자랐다. 빨간 리본이 생겼다.');popup(p.id,t,big?'「'+EVOLVED[p.id][0]+'」가 됐어요! 색이 바뀌고 날개와 왕관이 생겼어요. 선물도 물고 왔네요.':'조금 자랐어요. 빨간 리본을 달았어요.');if(big)lootBox()}
+ if(stage(p.id)>before){const big=stage(p.id)===2,t=p.n+(big?' 진화!':' 성장!');logAdd(t,big?EVOLVED[p.id][0]+'(으)로 진화했다.':'조금 자랐다. 빨간 리본이 생겼다.');popup(p.id,t,big?'「'+EVOLVED[p.id][0]+'」가 됐어요! 모습이 완전히 달라졌어요. 선물도 물고 왔네요.':'조금 자랐어요. 빨간 리본을 달았어요.');if(big)lootBox()}
  else{const r=['오물오물. 기분이 좋아 보인다.','한 입에 꿀꺽. 더 달라는 눈빛이다.','먹이를 아껴 두었다가 몰래 먹었다.','내 손끝에 살짝 기댔다.'];queue.unshift({key:p.id,title:'냠냠',text:r[s.fed[p.id]%r.length],choices:[...(s.food>0?[['한 번 더',()=>feed(p)]]:[]),['닫기',null]]})}
  save();render()
 }

@@ -48,7 +48,7 @@ function paintRoad(cv,r,pos,frame){
  if(n>=40){R('#c8463c',cx+2,cy+12,12,4);R('#c8463c',cx,cy+15,16,4)}
  // 옷을 직접 고른 사람은 그대로, '기본'이면 단계에 따라 바뀐다
  const mine=look(),lk=Object.assign({},mine,mine.cloth==='auto'?{cloth:n<7?'sky':n<40?'green':n<66?'sky':'gold'}:{});
- const pet=team()[0];if(pet)drawPet(c,pet,Math.max(0,cx-petW(pet)),cy+21+hop-SPR[pet].length,frame);
+ const pet=team()[0];if(pet)drawPet(c,pet,Math.max(0,cx-petW(pet)),cy+21+hop-sprOf(pet).length,frame);
  drawMe(c,cx,cy,false,lk);
  if(n>=21&&n<66){R('#20243a',cx-2,cy+11,4,7);R('#e0a53a',cx-1,cy+12,3,5)}
  if(n>=66)[[3,-5,10,1],[1,-4,2,2],[13,-4,2,2],[3,-2,10,1]].forEach(([a,b,w,h])=>R('#ffd23f',cx+a,cy+b,w,h));

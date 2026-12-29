@@ -73,7 +73,7 @@ const top1=()=>Object.keys(S).sort((a,b)=>typeSum(b)-typeSum(a))[0];
 const dayNo=()=>Math.max(1,Math.round((Date.parse(today())-Date.parse(s.start))/864e5)+1);
 function save(){if(window.frozen)return;s.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}if(window.onSave)onSave()}
 function draw(c,rows,x,y,pal,flat){rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){c.fillStyle=flat||(pal&&pal[ch])||C[ch];c.fillRect(x+i,y+j,1,1)}}))}
-function icon(key,locked){if(key==='sexpick')return sexIcon();if(key==='chest')return chestCanvas();const cv=el('canvas');let rows,pal;if(key==='flame'){rows=FLAME;pal={r:'#e8573f',y:'#f2a541',d:'#ffe27a'}}else if(key.startsWith('npc_')){rows=ME;pal=NPCPAL[key.slice(4)]}else rows=SPR[key];
+function icon(key,locked){if(!locked&&EVOSPR[key]&&s.pets.includes(key)&&stage(key)===2)return petIcon(key);if(key==='sexpick')return sexIcon();if(key==='chest')return chestCanvas();const cv=el('canvas');let rows,pal;if(key==='flame'){rows=FLAME;pal={r:'#e8573f',y:'#f2a541',d:'#ffe27a'}}else if(key.startsWith('npc_')){rows=ME;pal=NPCPAL[key.slice(4)]}else rows=SPR[key];
  const w=Math.max(...rows.map(r=>r.length)),size=key.startsWith('npc_')?20:Math.max(w,rows.length);cv.width=cv.height=size;
  draw(cv.getContext('2d'),rows,Math.floor((size-w)/2),Math.floor((size-rows.length)/2),pal,locked?'#8d8d86':null);return cv}
 function popup(key,title,text,choices,art){queue.push({key,title,text,choices,art});if($('modal').style.display!=='flex')next()}
@@ -89,6 +89,8 @@ function logAdd(title,text){s.log.push({day:dayNo(),title,text})}
 // 마구 눌러서 다 열리지 않게: 보상은 하루 8개까지, 펫은 초반엔 빨리, 뒤로 갈수록 천천히
 const DAY_CAP=8,PET_DAYS=[1,1,3,5,9,14,21,30,42,56],petDay=()=>PET_DAYS[Math.min(s.pets.length,9)];
 const paidToday=()=>s.paid&&s.paid.day===s.day?s.paid.n:s.quests.filter(q=>q.done).length;
+const DAY_XP=60;
+const xpToday=()=>s.paid&&s.paid.day===s.day&&s.paid.x!=null?s.paid.x:s.quests.filter(q=>q.done&&q.paid!==false).reduce((a,q)=>a+(q.got??xp(q)),0);
 function unlock(){
  levelGift();
  PETS.forEach(p=>{const ok=p.k?score(p.k)>=(p.need||30):p.all?minScore()>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)&&(s.count||0)>=petDay()){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
@@ -100,8 +102,9 @@ function lootBox(){const i=Math.floor(Math.random()*ITEMS.length);s.items[i]=(s.
 function rollDay(){const d=today();if(s.day===d)return false;s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>{q.done=false;q.rolled=false});s.day=d;popup('bang','새 하루 시작','새로운 하루가 동기화되었습니다.\n오늘의 운세: '+fortune());return true}
 function toggle(q){
  if(rollDay()){save();render();return}
- let n=paidToday();const paid=!q.done?n<DAY_CAP:q.paid!==false;if(!q.done)q.paid=paid;
- q.done=!q.done;logQuest(q,q.done);if(paid){n=Math.max(0,n+(q.done?1:-1));s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?xp(q):-xp(q)))}s.paid={day:s.day,n};
+ let n=paidToday(),x=xpToday();const paid=!q.done?n<DAY_CAP:q.paid!==false;if(!q.done)q.paid=paid;
+ const got=!q.done?(paid?Math.min(xp(q),Math.max(0,DAY_XP-x)):0):(q.got??(paid?xp(q):0));if(!q.done)q.got=got;
+ q.done=!q.done;logQuest(q,q.done);if(paid)n=Math.max(0,n+(q.done?1:-1));s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?got:-got));x=Math.max(0,x+(q.done?got:-got));s.paid={day:s.day,n,x};
  const food=xp(q)>=20?2:1;if(paid)s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));
  if(q.done){
   s.made[q.k]=[q.n,...(s.made[q.k]||[]).filter(n=>n!==q.n)].slice(0,10);
@@ -109,9 +112,9 @@ function toggle(q){
   rekindle();
   unlock();
   if(paid&&!q.rolled){q.rolled=true;if(Math.random()<.25)lootBox()}
-  if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const gift=lootBox();const got=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(got?'\n새 옷 획득: '+got[1]:'')+'\n보너스 수집품 「'+gift+'」을 보관함에 넣었어요.',null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *')}
+  if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const gift=lootBox();const outfit=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(outfit?'\n새 옷 획득: '+outfit[1]:'')+'\n보너스 수집품 「'+gift+'」을 보관함에 넣었어요.',null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *')}
   else party(q);
-  if(!paid&&!s.capNote?.[s.day]){s.capNote={[s.day]:1};popup('bang','오늘 보상은 여기까지','퀘스트 체크와 기록은 계속 돼요.\n경험치, 간식, 상자는 하루 '+DAY_CAP+'개까지 받아요.')}
+  if((!paid||got<xp(q))&&!s.capNote?.[s.day]){s.capNote={[s.day]:1};popup('bang','오늘 보상은 여기까지','퀘스트 체크와 기록은 계속 돼요.\n경험치는 하루 '+DAY_XP+'까지, 간식과 상자는 퀘스트 '+DAY_CAP+'개까지 받아요.')}
  }
  save();render()
 }
@@ -130,9 +133,9 @@ function render(){
  const L=level();
  $('title').textContent=(s.name?s.name+' · ':'')+(L>=5?'각성자':'초보 모험가');
  $('lv').textContent='Lv.'+L+' '+rank(L)+'랭크';
- $('xp').style.width=(capped()?100:(total()%40)/40*100)+'%';$('xpt').textContent=capped()?'지금 단계 최고 레벨 · 해낸 날이 쌓이면 올라가요':'NEXT '+(40-total()%40)+' XP';
+ $('xp').style.width=(capped()?100:(total()%40)/40*100)+'%';$('xpt').textContent='오늘 '+xpToday()+'/'+DAY_XP+' XP · '+(capped()?'지금 단계 최고 레벨 · 해낸 날이 쌓이면 올라가요':'NEXT '+(40-total()%40)+' XP');
  $('stats').replaceChildren(...s.defs.map(({id:k,n,t})=>{const d=tag('div','st',k,n),b=el('div','bar'),f=el('i');f.style.width=Math.min(100,s.stats[k])+'%';f.style.background=COL[t];b.append(f);d.append(el('b','',s.stats[k]),b);return d}));
- flameLine();weekFire();roadBox();gaugeBox();habitBox();$('nav').querySelector('[data-p=pet]').classList.toggle('fresh',!!s.newItem);wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
+ flameLine();weekFire();roadBox();gaugeBox();seedLog();$('nav').querySelector('[data-p=pet]').classList.toggle('fresh',!!s.newItem);wardrobe();recoBox();$('fortune').textContent='오늘의 운세 · '+fortune()+(allClear()?' ★올클리어':'');calendar();
  const rows=todays().map(q=>{const r=el('div','q'+(q.done?' done':'')),p=el('button','pick'),x=el('button','del','✕');p.setAttribute('aria-pressed',!!q.done);x.setAttribute('aria-label',q.n+' 삭제');const name=qName(q),run=questStreak(q);if(run>1)name.append(el('span','days run',q.done?run+(q.days?'회째':'일째'):run+(q.days?'회':'일')+' 이어짐'));p.append(el('span','cur',q.done?'★':'▶'),name,tag('span','sub',q.k,statName(q.k)+'+'+xp(q)));p.onclick=()=>toggle(q);x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(p,editBtn(q),x);return r});
  $('quests').replaceChildren(...(rows.length?rows:[el('div','sub','퀘스트를 추가해 보세요.')]));
  const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));

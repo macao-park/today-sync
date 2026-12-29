@@ -35,18 +35,19 @@ function drawMe(c,x,y,blink,lk){
 }
 
 /* ---------- 펫: 성장·진화·동행 ---------- */
-const EVOLVED={gecko:['드래곤 게코',{y:'#4fd1a5',Y:'#a6f0c6'}],parrot:['무지개 앵무새',{g:'#4aa8ff',G:'#8a5cf0',d:'#ffd23f'}],turtle:['등대 거북이',{G:'#4b6fb0',g:'#8fd6e8'}],cat:['별빛 고양이',{n:'#8a7ad9',P:'#ffd27a'}],shrimp:['수호 새우',{c:'#ffd23f',P:'#ff8a5c'}],dog:['썬더 강아지',{e:'#ffd23f',c:'#4aa8ff'}],axolotl:['구름 우파루파',{P:'#bfe3ff',r:'#8a5cf0'}],hamster:['번개 햄스터',{y:'#ffe14a',P:'#ff8a5c'}],rabbit:['달토끼',{e:'#d9c8ff',P:'#ffd27a'}],hedgehog:['별가시 고슴도치',{n:'#3f7fb0',h:'#ffe14a'}]};
+const EVOLVED={gecko:['불꽃 드래곤'],parrot:['불사조'],turtle:['등대섬 거북'],cat:['마법사 고양이'],shrimp:['새우 대왕'],dog:['메카 강아지'],axolotl:['용왕 우파루파'],hamster:['번개 햄스터'],rabbit:['달토끼'],hedgehog:['수정 고슴도치']};
 const petName=p=>stage(p.id)===2?EVOLVED[p.id][0]:p.n;
-const petW=id=>Math.max(...SPR[id].map(r=>r.length));
-const WING=["ww....","wwww..",".wwwww","..wwww","....ww"];
+const sprOf=id=>stage(id)===2?EVOSPR[id]:SPR[id];
+const petW=id=>Math.max(...sprOf(id).map(r=>r.length));
 function drawPet(c,id,x,y,f){
- const st=stage(id),w=petW(id),h=SPR[id].length;
- if(st===2){const up=(f||0)%2;draw(c,WING,x-5,y+1-up);draw(c,WING.map(r=>[...r].reverse().join('')),x+w-1,y+1-up)}
- draw(c,SPR[id],x,y,st===2?EVOLVED[id][1]:null);
+ const st=stage(id),w=petW(id),rows=sprOf(id),h=rows.length;
+ // 진화하면 전용 그림에 진한 테두리와 반짝임
+ if(st===2){[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>draw(c,rows,x+a,y+b,null,'#20243a'));draw(c,rows,x,y,EVOPAL)}
+ else draw(c,rows,x,y);
  if(st===1)draw(c,["r.r","rrr","r.r"],x+1,y-2);
- if(st===2){draw(c,["d.d.d","ddddd"],x+3,y-3);c.fillStyle='#fff27a';[[w+4,-2],[-6,h-2],[w+2,h]].forEach(([a,b],i)=>{if(((f||0)+i)%3){c.fillRect(x+a,y+b-1,1,3);c.fillRect(x+a-1,y+b,3,1)}})}
+ if(st===2){c.fillStyle='#fff27a';[[w+1,-2],[-3,h-4],[w,h-1]].forEach(([a,b],i)=>{if(((f||0)+i)%3){c.fillRect(x+a,y+b-1,1,3);c.fillRect(x+a-1,y+b,3,1)}})}
 }
-function petIcon(id){const cv=el('canvas'),size=Math.max(petW(id),SPR[id].length)+(stage(id)===2?12:4);cv.width=cv.height=size;drawPet(cv.getContext('2d'),id,Math.floor((size-petW(id))/2),Math.floor((size-SPR[id].length)/2)+1,1);return cv}
+function petIcon(id){const cv=el('canvas'),size=Math.max(petW(id),sprOf(id).length)+(stage(id)===2?12:4);cv.width=cv.height=size;drawPet(cv.getContext('2d'),id,Math.floor((size-petW(id))/2),Math.floor((size-sprOf(id).length)/2)+1,1);return cv}
 const team=()=>(s.team||s.pets.slice(0,3)).filter(id=>s.pets.includes(id)).slice(0,4);
 
 /* ---------- 배경 ---------- */
@@ -122,7 +123,7 @@ function scene(){
  if(L>=5){R(x+3,y+1,10,2,'#6fd6e8');R(x+2,y+2,2,3,'#6fd6e8')}
  if(L>=20){R(x+3,y-5,10,1,'#ffd27a');R(x+1,y-4,2,2,'#ffd27a');R(x+13,y-4,2,2,'#ffd27a');R(x+3,y-2,10,1,'#ffd27a')}
  const slots=[-26,22,-48,44];
- team().forEach((id,i)=>{const px=82+dx+slots[i],hop=still()?0:((f+i*2)%6===0?3:(f+i)%2);R(px+2,118,petW(id)-4,2,'rgba(0,0,0,.2)');drawPet(m,id,px,119-SPR[id].length-hop,f+i);drawHat(m,id,px,119-SPR[id].length-hop)});
+ team().forEach((id,i)=>{const px=82+dx+slots[i],hop=still()?0:((f+i*2)%6===0?3:(f+i)%2);R(px+2,118,petW(id)-4,2,'rgba(0,0,0,.2)');drawPet(m,id,px,119-sprOf(id).length-hop,f+i);drawHat(m,id,px,119-sprOf(id).length-hop)});
   if(isWinter()&&bgKey()==='sea')snowfall(R);
  {// 해낸 날 / 66: 전체에서 얼마나 왔는지
   const n=Math.min(66,s.count||0),chip=$('daychip'),bar=el('i'),fill=el('em');fill.style.width=n/66*100+'%';bar.append(fill);
@@ -188,7 +189,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v58';
+const VERSION='v59';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function about(){
  popup(null,'안녕, 마카오박이에요','거창한 목표보다 오늘의 작은 일 하나가 하루를 바꾼다고 믿어요.\n\n물 한 잔, 설거지 한 번, 짧은 산책. 그런 소소한 행복을 차곡차곡 모으면 어느새 펫도 자라고 나도 자라 있을 거예요.\n\n하루쯤 쉬어도 괜찮아요. 불씨는 남아 있으니까요.\n오늘도 당신의 모험을 응원해요.\n\n'+VERSION);

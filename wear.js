@@ -36,6 +36,6 @@ function drawWorn(c,x,y){
 const hatPet=team_=>team_.includes('gecko')?'gecko':team_[0];
 function drawHat(c,id,x,y){
  if(!on('i2')||id!==hatPet(team()))return;
- const rows=SPR[id],j=rows.findIndex(r=>/[^.]/.test(r)),a=rows[j].search(/[^.]/),b=rows[j].length-1-[...rows[j]].reverse().join('').search(/[^.]/),hx=x+Math.round((a+b)/2),R=painter(c);
+ const rows=sprOf(id),j=rows.findIndex(r=>/[^.]/.test(r)),a=rows[j].search(/[^.]/),b=rows[j].length-1-[...rows[j]].reverse().join('').search(/[^.]/),hx=x+Math.round((a+b)/2),R=painter(c);
  R('#20243a',hx-4,y+j,9,2);R('#20243a',hx-2,y+j-4,5,4);R('#c8463c',hx-1,y+j-3,3,2);R('#ffd23f',hx-1,y+j-1,3,1)
 }

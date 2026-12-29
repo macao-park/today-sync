@@ -52,7 +52,7 @@ function roomCanvas(p,mine){
  wrap.draw=()=>{const c=cv.getContext('2d'),f=roomF,quiet=still(),dx=quiet?0:WALK[f%WALK.length]*2,x=52+dx;c.imageSmoothingEnabled=false;
   drawHouse(c,p.house);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-1,82,18,3);
   drawMe(c,x,64-(dx&&!quiet&&f%2?1:0),f%11===10,p.look);
-  p.pets.forEach((id,i)=>{const hop=quiet?0:((f+i*2)%6===0?3:(f+i)%2);drawPet(c,id,[24,80,4,106][i]+Math.round(dx/2),94-SPR[id].length-hop,f+i)});
+  p.pets.forEach((id,i)=>{const hop=quiet?0:((f+i*2)%6===0?3:(f+i)%2);drawPet(c,id,[24,80,4,106][i]+Math.round(dx/2),94-sprOf(id).length-hop,f+i)});
   say.textContent=mine?words():GUEST_TALK[(Math.floor(f/14)+roomShift)%GUEST_TALK.length];
   say.style.left=Math.max(32,Math.min(68,(x+8)/144*100))+'%'};
  cv.onclick=say.onclick=()=>{if(mine)talkShift++;else roomShift++;wrap.draw()};
