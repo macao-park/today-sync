@@ -13,6 +13,17 @@ axolotl:["..r.......r...",".r.r.....r.r..","..rPPPPPPPr...",".rPPPPPPPPPr..","..
 hamster:["..yy....yy...",".yPyyyyyyPy..",".yyyyyyyyyy..",".ywkyyyywky..",".ykkyyyykky..","ywwwymmywwwy.","yywwwwwwwwyy.",".yywwwwwwyy..",".yyywwwwyyyy.","..ww....ww..."],
 rabbit:["..ee...ee....","..ePe..ePe...","..ePe..ePe...","..eee..eee...","..eeeeeeee...",".eewkeewkee..",".eekkeekkee..",".eeeePPeeee..","..eeeeeeee...","..eewwwwee.ww",".eeewwwweeeww","..ww....ww..."],
 hedgehog:["................","......n.n.n.....","....nnnnnnnnn...","...nnnhnnhnnnn..","..ssnnnnhnnnhnn.",".swksnnhnnnnnnnn","kskksnnnnhnnhnn.",".sssssnnnnnnnn..","...ss.....ss...."],
+sheep:[".....kk.kk.kk.....","....krrkrrkrrk....","..ddkrPrrrrrrrkk..",".dnndkrrrrPrrrrrk.",".dndssrrrrrrrrPrk.","..dskwsrrPrrrrrrk.","..kskkskrrrrrrrk..","..kspsskrrPrrrrk..","...kkkkrkkrkkrk...",".....kk.....kk....",".....kk.....kk...."],
+w_scarf:["............","..rrrrrrrr..","..rwrrwrrr..","........rr..","........rw..","........rr..","........r.r."],
+w_muff:["...kkkkkk...","..k......k..",".k........k.","PPP......PPP","PPP......PPP","PPP......PPP"],
+w_hat:[".....ww.....",".....ww.....","...bbbbbb...","..bbbbbbbb..","..bbbbbbbb..","..wwwwwwww.."],
+w_man:["....kkkk....","....kkkk....","...wwwwww...","...wkwwkw...","...wwyyww...","..rrrrrrrr..",".wwwwwwwwww.",".wwwwkwwwww.","..wwwwwwww.."],
+f0:["............","......ccc...",".c..ccccccc.",".cccckwccccc",".c..ccccccc.","......ccc..."],
+f1:["....nnnn....","....nxxn....","....nnnn....","....nnnn....","....nnnnnn..","....nnnnnnn.","....kkkkkkk."],
+f2:["............","....YYYY....","y..YyYyYyY..","yyYyYyYYkYY.","y..YyYyYyY..","....YYYY...."],
+f3:["............","....bbbbbb..","e..bbkbbkbb.","eeeeeeeeewk.","e..eeeeeee..",".....eee...."],
+f4:["....nn....","....cc....","...cccc...","..cwwwwc..","..cwkkwc..","..cwwwwc..","..cccccc.."],
+f5:["............","....dddd....","y..ddydydd..","yydydddddkd.","y..ddydydd..","....dddd...."],
 g_b:["...nnn......","...nnn......","...ndn......","...nnn......","...nnnnn....","...nnnnnnnn.","...kkkkkkkk.","..c..c..c..."],
 g_m:["............",".kkkk..kkkk.","kcwckkkkcwck","kccck..kccck",".kkk....kkk."],
 g_c:["........ee..",".......ee..e",".......eeeee","......eee...",".....eee....","....eee.....","eeeeee......","e..ee.......","..ee........"],
@@ -44,7 +55,8 @@ const PETS=[
 {id:'axolotl',n:'우파루파',k:'m',need:80,hint:'지능 80',d:'물속에서 안테나 아가미로 전파를 듣는다. 늘 웃는 얼굴이다.'},
 {id:'hamster',n:'햄스터',k:'c',need:80,hint:'민첩 80',d:'쳇바퀴로 비상 전력을 만든다. 볼주머니에 나사를 숨긴다.'},
 {id:'rabbit',n:'토끼',k:'h',need:80,hint:'매력 80',d:'귀를 세우면 멀리서 우는 소리를 듣는다.'},
-{id:'hedgehog',n:'고슴도치',k:null,all:50,hint:'모든 계열 50',d:'가시마다 잊힌 하루를 하나씩 꽂아 둔다.'}];
+{id:'hedgehog',n:'고슴도치',k:null,all:50,hint:'모든 계열 50',d:'가시마다 잊힌 하루를 하나씩 꽂아 둔다.'},
+{id:'sheep',n:'붉은 양',k:null,season:true,hint:'새해 7일 해내기',d:'털이 노을빛이다. 새해 첫 해를 제일 먼저 본다.'}];
 const TREAS=[
 {id:'g_b',n:'중력 부츠',hint:'힘 50',t:'b',ok:s=>score('b')>=50},{id:'g_m',n:'해독 안경',hint:'지능 50',t:'m',ok:s=>score('m')>=50},
 {id:'g_c',n:'만능 렌치',hint:'민첩 50',t:'c',ok:s=>score('c')>=50},{id:'g_h',n:'마음 수신기',hint:'매력 50',t:'h',ok:s=>score('h')>=50},
@@ -87,13 +99,13 @@ function next(){const m=queue.shift();if(!m){$('modal').style.display='none';ret
  $('modal').style.display='flex'}
 function logAdd(title,text){s.log.push({day:dayNo(),title,text})}
 // 마구 눌러서 다 열리지 않게: 보상은 하루 8개까지, 펫은 초반엔 빨리, 뒤로 갈수록 천천히
-const DAY_CAP=8,PET_DAYS=[1,1,3,5,9,14,21,30,42,56],petDay=()=>PET_DAYS[Math.min(s.pets.length,9)];
+const DAY_CAP=8,PET_DAYS=[1,1,3,5,9,14,21,30,42,56],petDay=()=>PET_DAYS[Math.min(s.pets.filter(i=>i!=='sheep').length,9)];
 const paidToday=()=>s.paid&&s.paid.day===s.day?s.paid.n:s.quests.filter(q=>q.done).length;
 const DAY_XP=60;
 const xpToday=()=>s.paid&&s.paid.day===s.day&&s.paid.x!=null?s.paid.x:s.quests.filter(q=>q.done&&q.paid!==false).reduce((a,q)=>a+(q.got??xp(q)),0);
 function unlock(){
  levelGift();
- PETS.forEach(p=>{const ok=p.k?score(p.k)>=(p.need||30):p.all?minScore()>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)&&(s.count||0)>=petDay()){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
+ PETS.forEach(p=>{if(p.season)return;const ok=p.k?score(p.k)>=(p.need||30):p.all?minScore()>=p.all:s.streak>=7;if(ok&&!s.pets.includes(p.id)&&(s.count||0)>=petDay()){s.pets.push(p.id);logAdd(p.n+'와의 첫 만남',p.d);popup(p.id,'새 가족: '+p.n,p.d,null,'> NEW SIGNAL_\n  *  .  *  .  *\n .  (  ?  )  .\n  *  .  *  .  *\n> 생명체 감지!')}});
  TREAS.forEach(t=>{if(t.ok(s)&&!s.treas.includes(t.id)){s.treas.push(t.id);popup(t.id,'보물 발견!',josa(t.n)+' 손에 넣었다.')}});
 
 }
@@ -105,6 +117,7 @@ function toggle(q){
  let n=paidToday(),x=xpToday();const paid=!q.done?n<DAY_CAP:q.paid!==false;if(!q.done)q.paid=paid;
  const got=!q.done?(paid?Math.min(xp(q),Math.max(0,DAY_XP-x)):0):(q.got??(paid?xp(q):0));if(!q.done)q.got=got;
  q.done=!q.done;logQuest(q,q.done);if(paid)n=Math.max(0,n+(q.done?1:-1));s.stats[q.k]=Math.max(0,s.stats[q.k]+(q.done?got:-got));x=Math.max(0,x+(q.done?got:-got));s.paid={day:s.day,n,x};
+ winterToggle(q,paid);
  const food=xp(q)>=20?2:1;if(paid)s.food+=q.done?food:-food;s.hist[s.day]=Math.max(0,(s.hist[s.day]||0)+(q.done?1:-1));
  if(q.done){
   s.made[q.k]=[q.n,...(s.made[q.k]||[]).filter(n=>n!==q.n)].slice(0,10);
@@ -112,7 +125,7 @@ function toggle(q){
   rekindle();
   unlock();
   if(paid&&!q.rolled){q.rolled=true;if(Math.random()<.25)lootBox()}
-  if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const gift=lootBox();const outfit=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(outfit?'\n새 옷 획득: '+outfit[1]:'')+'\n보너스 수집품 「'+gift+'」을 보관함에 넣었어요.',null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *')}
+  if(allClear()&&s.allDone!==s.day){s.allDone=s.day;s.clears++;celebrate();const gift=lootBox(),ice=winterTicket();const outfit=OUTFIT.find(o=>o[0]===s.clears);popup('crown','일일 퀘스트 올 클리어!','오늘의 나는 빛나고 있어요. 누적 '+s.clears+'번째.'+(outfit?'\n새 옷 획득: '+outfit[1]:'')+'\n보너스 수집품 「'+gift+'」을 보관함에 넣었어요.'+ice,null,'   *    .  *\n .  \\ | /   .\n  -- CLEAR --\n .  / | \\   .\n   *    .  *')}
   else party(q);
   if((!paid||got<xp(q))&&!s.capNote?.[s.day]){s.capNote={[s.day]:1};popup('bang','오늘 보상은 여기까지','퀘스트 체크와 기록은 계속 돼요.\n경험치는 하루 '+DAY_XP+'까지, 간식과 상자는 퀘스트 '+DAY_CAP+'개까지 받아요.')}
  }
@@ -141,7 +154,8 @@ function render(){
  const later=s.quests.filter(q=>!due(q)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
  if(later.length){const d=el('details','later');d.append(el('summary','sub','예정·다른 요일 퀘스트 '+later.length+'개'),...later.map(q=>{const r=el('div','q'),x=el('button','del','✕');x.setAttribute('aria-label',q.n+' 삭제');x.onclick=()=>popup('bang','퀘스트 삭제',q.n,[['삭제한다',()=>{s.quests=s.quests.filter(a=>a.id!==q.id);save();render()}],['취소',null]]);r.append(qName(q),editBtn(q),x);return r}));$('quests').append(d)}
  const asleep=s.last&&(Date.parse(today())-Date.parse(s.last))/864e5>=2;
- $('pets').replaceChildren(...PETS.map((p,i)=>{const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',(p.k?typeLabel(p.k)+' '+(p.need||30):p.hint)+' · 해낸 날 '+petDay()+'일',true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}));
+ seasonBox();seasonBag();
+ $('pets').replaceChildren(...PETS.map((p,i)=>{if(p.season&&!s.pets.includes(p.id)&&s.day>SEASON.sheepTo)return '';const no='No.'+String(i+1).padStart(3,'0')+' ';if(!s.pets.includes(p.id))return tile(p.id,no+'???',p.season?p.hint+' (1/1~1/14)':(p.k?typeLabel(p.k)+' '+(p.need||30):p.hint)+' · 해낸 날 '+petDay()+'일',true);const t=tile(p.id,no+petName(p),asleep?'Zz 자는 중':['아기','성장','★ 진화'][stage(p.id)],false,()=>openPet(p));t.querySelector('canvas').replaceWith(petIcon(p.id));return t}).filter(Boolean));
  $('food').textContent='먹이 '+Math.max(0,s.food)+'개 · 펫을 눌러 먹여 주세요. 퀘스트를 끝내면 생겨요.';
  // 가방: 누르면 설명
  const info=(key,name,text)=>()=>popup(key,name,text,WEAR[key]&&owned(key)?[[worn(key)?'빼기':WEAR[key][1],()=>{toggleWear(key);if(worn(key))queue.unshift({key,title:'꾸미기 완료!',text:'퀘스트 탭 그림에서 확인해 보세요.'})}],['닫기',null]]:undefined);

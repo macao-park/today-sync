@@ -108,6 +108,9 @@ function visitView(){
  cform.append(cin,cbtn);cform.onsubmit=e=>{e.preventDefault();const text=cin.value.trim();if(!text)return;cin.blur();send(uid,'cheer',0,text)};
  // 이미 보낸 날은 눌리지 않는 칸 대신 이유를 알려 준다
  d.append(sent('cheer')?el('div','sub','오늘 도장은 이미 보냈어요. 내일 다시 쓸 수 있어요.'):cform);
+ if(seasonOn()){d.append(el('div','sub','새해 카드 (친구마다 시즌에 한 번) · 위 칸에 쓴 글이 있으면 그 글로 보내요'));
+  if((s.sent||{})[uid+'card'])d.append(el('div','sub','새해 카드를 이미 보냈어요.'));
+  else CARDS.forEach((text,i)=>d.append(btn('💌 '+text,()=>send(uid,'card',i,cheerDraft.trim()||undefined))))}
  const steal=btn(sent('steal')?'오늘은 이미 서리했어요':'간식 1개 서리하기',()=>send(uid,'steal',0));steal.disabled=sent('steal');
  d.append(el('div','sub','장난'),steal,el('div'),btn('← 우리 집으로',()=>{visiting=null;townMsg='';townBox()}),btn('친구 삭제',()=>{if(!confirm(g.name+'님을 친구에서 삭제할까요?'))return;s.friends=friends().filter(x=>x.uid!==uid);delete guests[uid];keepGuests();visiting=null;change()}));
  if(townMsg)d.append(el('div','sub',townMsg));
@@ -132,9 +135,10 @@ async function send(uid,type,msg,text){
  try{await CLOUD.mail(uid,{from:me().uid,name:str(s.name,8)||'친구',type,msg,day,...(text?{text:text.slice(0,40)}:{})});
   if(type==='steal'){s.food=Math.max(0,s.food)+1;townMsg='살금살금… 간식 1개 획득! 친구에게 흔적이 남았어요.'}
   else if(type==='cheer'){townMsg='응원 도장을 보냈어요.';cheerDraft=''}
+  else if(type==='card'){townMsg='새해 카드를 보냈어요.';cheerDraft=''}
   else return;
  }catch(e){if(!String(e&&e.code).includes('permission-denied')){townError(e);return}
-  if(text){townMsg='보내지 못했어요. 오늘 이미 보냈거나, 저장 규칙이 아직 바뀌지 않았어요.';townBox();return}
+  if(text||type==='card'){townMsg='보내지 못했어요. 오늘 이미 보냈거나, 저장 규칙이 아직 바뀌지 않았어요.';townBox();return}
   townMsg='오늘은 이미 보냈어요.'}
  s.sent=Object.assign({},s.sent,{[key]:day});change();render()}
 let reading=false;
@@ -144,6 +148,7 @@ async function readMail(){
    await CLOUD.drop(me().uid,m.id);
    const name=str(m.name,8)||'친구';
    if(m.type==='cheer')popup('bang',name+'의 응원 도장','"'+(str(m.text,40)||CHEERS[m.msg]||CHEERS[0])+'"');
+   else if(m.type==='card'){const text=str(m.text,40)||CARDS[m.msg]||CARDS[0];W().cards=[{name,text},...W().cards].slice(0,20);popup('bang',name+'의 새해 카드','"'+text+'"\n보관함에 넣어 뒀어요.');if(window.touch)touch();save();render()}
    else if(m.type==='steal'){const had=s.food>0;if(had)s.food--;popup('bang','서리 발생!',name+(had?'님이 펫 간식 1개를 슬쩍해 갔어요. 놀러 가서 되찾아 올까요?':'님이 서리하러 왔다가 빈 바구니를 보고 돌아갔어요.'));if(window.touch)touch();save();render()}
    else if(m.type==='friend'&&typeof m.from==='string'&&!friends().some(f=>f.uid===m.from)){
     popup('bang',name+'님이 친구로 추가했어요','나도 친구로 추가할까요?',[['추가한다',async()=>{try{const g=await loadFriend(m.from);if(g&&!friends().some(f=>f.uid===m.from)){s.friends=[...friends(),{uid:m.from,name:g.name}];keepGuests();change();scene()}}catch(e){townError(e)}}],['나중에',null]])}

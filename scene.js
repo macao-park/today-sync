@@ -35,7 +35,7 @@ function drawMe(c,x,y,blink,lk){
 }
 
 /* ---------- 펫: 성장·진화·동행 ---------- */
-const EVOLVED={gecko:['불꽃 드래곤'],parrot:['불사조'],turtle:['등대섬 거북'],cat:['마법사 고양이'],shrimp:['새우 대왕'],dog:['메카 강아지'],axolotl:['용왕 우파루파'],hamster:['번개 햄스터'],rabbit:['달토끼'],hedgehog:['수정 고슴도치']};
+const EVOLVED={gecko:['불꽃 드래곤'],parrot:['불사조'],turtle:['등대섬 거북'],cat:['마법사 고양이'],shrimp:['새우 대왕'],dog:['메카 강아지'],axolotl:['용왕 우파루파'],hamster:['번개 햄스터'],rabbit:['달토끼'],hedgehog:['수정 고슴도치'],sheep:['황금뿔 구름양']};
 const petName=p=>stage(p.id)===2?EVOLVED[p.id][0]:p.n;
 const sprOf=id=>stage(id)===2?EVOSPR[id]:SPR[id];
 const petW=id=>Math.max(...sprOf(id).map(r=>r.length));
@@ -189,7 +189,7 @@ function levelGift(){
 }
 
 /* ---------- 설명 · 만든이 ---------- */
-const VERSION='v59';
+const VERSION='v60';
 function helpFlame(){popup('flame','불꽃은 뭐예요?','매일 퀘스트를 1개 이상 끝내면 불꽃이 이어지고 연속 일수가 올라가요.\n\n휴식권: 쉰 날만큼 자동으로 써서 불꽃을 지켜요. 7일 연속마다 1장 (최대 5장).\n\n불꽃이 꺼져도 3일 안에 하루 퀘스트 3개를 끝내면 되살아나요.\n\n7일 연속: 애완 새우 · 30일 연속: 전설 펫 알')}
 function about(){
  popup(null,'안녕, 마카오박이에요','거창한 목표보다 오늘의 작은 일 하나가 하루를 바꾼다고 믿어요.\n\n물 한 잔, 설거지 한 번, 짧은 산책. 그런 소소한 행복을 차곡차곡 모으면 어느새 펫도 자라고 나도 자라 있을 거예요.\n\n하루쯤 쉬어도 괜찮아요. 불씨는 남아 있으니까요.\n오늘도 당신의 모험을 응원해요.\n\n'+VERSION);

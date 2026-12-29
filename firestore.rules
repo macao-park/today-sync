@@ -26,7 +26,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(['from','name','type','msg','day','text'])
         && request.resource.data.from == request.auth.uid
-        && request.resource.data.type in ['cheer','steal','friend']
+        && request.resource.data.type in ['cheer','steal','friend','card']
         && request.resource.data.name is string && request.resource.data.name.size() <= 16
         && request.resource.data.msg is int
         && (!('text' in request.resource.data)

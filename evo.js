@@ -1,6 +1,7 @@
 // 진화한 모습: 펫마다 모양과 색이 전부 다르다
 const EVOPAL={R:'#e8573f',O:'#ff9f2e',F:'#ffe27a',B:'#4aa8ff',A:'#8fe3ff',V:'#7a4fc4',L:'#c9a8ff',M:'#8fa0b8',D:'#4a5570',Q:'#ff5fa2'};
 const EVOSPR={
+sheep:["........kk.kk.kk....",".......krrkrrkrrk...","..ddd.krPrrrrrrrrk..",".dnnnddrrrrrPrrrrrk.",".dnddnsrrrFFrrrrrrk.",".dndsswsrFFFFrrPrrk.","..ddskksrrFFrrrrrk..","...ksspskrrrrrrrrk..","....kkkkrkkrkkrkk...","..wwwwwkkwwwwkkwww..",".wwwwwwwwwwwwwwwwww.","..wwwwwwwwwwwwwwww..","....www..wwww..ww..."],
 // 불꽃 드래곤 게코: 뿔, 날개, 불 꼬리
 gecko:["..F..F..............","..FF.FF.....kk......","..RRRRR....kOOk.....",".RRRRRRR..kOOOk.....","RRwkRRRR.kOOOOk.....","RRkkRRRRkOOkOOk.....","RRRRRRRRRkk.kkk.....",".kkRRRRRRRRRR.......","...FFFFRRRRRRRR....F","...FFFFFRRRRRRRR..FF","....FFFRR..RRRRR.FOF","....RR.RR....RRRROOF","...RR..RR.....RRRRF.","..................."],
 // 불사조 앵무새: 볏과 긴 불꽃 꼬리깃
