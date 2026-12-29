@@ -1,5 +1,5 @@
-// 겨울 시즌 (2027-01-01 ~ 02-07): 눈사람, 붉은 양, 새해 카드, 얼음낚시. 받은 보상은 시즌 뒤에도 남는다
-const SEASON={from:'2027-01-01',to:'2027-02-07',sheepTo:'2027-01-14',sheepDays:7};
+// 겨울 시즌 (2026-12-29 ~ 2027-01-31): 눈사람, 붉은 양, 새해 카드, 얼음낚시. 받은 보상은 시즌 뒤에도 남는다
+const SEASON={from:'2026-12-29',to:'2027-01-31',sheepTo:'2027-01-31',sheepDays:7};
 const seasonOn=()=>s.day>=SEASON.from&&s.day<=SEASON.to;
 const W=()=>s.winter||(s.winter={f:0,got:[],days:[],tickets:0,fish:{},cards:[]});
 // [눈송이, 아이템, 이름]
@@ -47,7 +47,7 @@ function seasonBox(){
  t.append(el('div','','눈송이 '+w.f+(next?' / '+next[0]:'개 · 눈사람 완성!')),el('div','sub',next?'다음 선물: '+next[2]:'선물을 모두 받았어요'));
  const bar=el('div','bar'),fill=el('i');fill.style.width=Math.min(100,w.f/(next?next[0]:SNOW[3][0])*100)+'%';fill.style.background='#4aa8ff';bar.append(fill);t.append(bar);
  if(s.pets.includes('sheep'))t.append(el('div','sub','붉은 양을 만났어요'));
- else if(s.day<=SEASON.sheepTo)t.append(el('div','sub','붉은 양까지 '+w.days.length+'/'+SEASON.sheepDays+'일 (1/14까지)'));
+ else if(s.day<=SEASON.sheepTo)t.append(el('div','sub','붉은 양까지 '+w.days.length+'/'+SEASON.sheepDays+'일 (1/31까지)'));
  const b=el('button','chip',w.tickets?'얼음낚시 ('+w.tickets+'번)':'올클리어하면 낚시 1번');b.type='button';b.disabled=!w.tickets;b.prepend(icon('f0'));b.onclick=goFish;
  const row=el('div','wrow');row.append(cv,t);
  box.replaceChildren(el('b','','❄ 겨울 시즌'),el('span','sub',left?' · '+left+'일 남음':' · 오늘까지'),row,b)
@@ -72,5 +72,5 @@ function seasonTease(){
  row.append(part('w_man',early?'눈사람 만들기':next?'눈사람 '+w.f+'/'+next[0]:'눈사람 완성'));
  if(sheep)row.append(part('sheep',sheep));
  row.append(part('f0',early||!w.tickets?'얼음낚시':'낚시 '+w.tickets+'번'));
- b.replaceChildren(el('b','',early?'시즌 퀘스트 D-'+days:'시즌 퀘스트 진행 중'),row);
+ b.replaceChildren(el('b','',early?'시즌 퀘스트 D-'+days:'시즌 퀘스트 진행 중 · 1/31까지'),row);
 }
